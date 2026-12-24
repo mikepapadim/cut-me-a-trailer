@@ -14,7 +14,7 @@ unset TORNADOVM_HOME
 
 ## Checklist
 
-- [ ] **1. The tests pass.** `./mvnw package`: 10 tests, 0 failures, and a line `products by MLX`. If `theFastestWayIsRight` says
+- [ ] **1. The tests pass.** `./mvnw package`: 12 tests, 0 failures, and a line `products by MLX`. If `theFastestWayIsRight` says
       "neither cuBLAS nor MLX works here", MLX is the problem; the demo still runs, with the plain kernel.
 - [ ] **2. Metal is picked.** `./run.sh --plain` prints `the GPU has looked at a film after ... ms: Apple M..., products by MLX`, and later
       `the director is ready`. If it says CPU, or reports an error, stop here and report it.

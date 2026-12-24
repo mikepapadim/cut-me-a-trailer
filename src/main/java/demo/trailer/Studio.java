@@ -70,6 +70,7 @@ public class Studio {
     private int expected;
     private double step = Film.STEP;
     private boolean mapped;
+    private Film film; // null for a video of the visitor
 
     // the film that is ready for a trailer
     private volatile boolean[] usable = new boolean[0];
@@ -176,6 +177,7 @@ public class Studio {
 
     private void look(Film film) throws Exception {
         begin(film.title, film.stills, Film.STEP);
+        this.film = film;
         double nanos = 0;
         var rest = new ArrayList<byte[]>();
         for (int sheet = 0; sheet * 100 < film.stills; sheet++) {
@@ -199,6 +201,7 @@ public class Studio {
         looked = 0;
         expected = Math.min(stills, Alike.STILLS);
         this.step = step;
+        film = null;
         numbers = new float[expected * Alike.NUMBERS];
         status = new Status(false, s.director, "", "Looking at the film", 0, s.device, s.way, title, expected, 0);
         tell();
@@ -260,7 +263,7 @@ public class Studio {
             for (float[] fits : bad) {
                 worst = Math.max(worst, fits[still]);
             }
-            good[still] = worst < found[best][still];
+            good[still] = worst < found[best][still] && (film == null || !film.named(still));
             if (good[still]) {
                 votes[best]++;
             }

@@ -10,8 +10,8 @@ import javax.imageio.ImageIO;
 /** A film that comes with the demo: its stills are part of the repository, the film itself is downloaded. */
 enum Film {
 
-    SPRITE_FRIGHT("sprite-fright", "Sprite Fright", 1260, Files.SPRITE_FRIGHT, "© Blender Foundation, studio.blender.org, CC BY 4.0"),
-    SINTEL("sintel", "Sintel", 1776, Files.SINTEL, "© Blender Foundation, durian.blender.org, CC BY 3.0");
+    SPRITE_FRIGHT("sprite-fright", "Sprite Fright", 1260, Files.SPRITE_FRIGHT, "© Blender Foundation, studio.blender.org, CC BY 4.0", 0, 18),
+    SINTEL("sintel", "Sintel", 1776, Files.SINTEL, "© Blender Foundation, durian.blender.org, CC BY 3.0", 0, 48, 180, 196);
 
     static final double STEP = 0.5; // seconds between two stills
     private static final int ACROSS = 10; // stills on a sheet, and down
@@ -23,13 +23,25 @@ enum Film {
     final int stills;
     final Files file;
     final String credit;
+    private final int[] names;
 
-    Film(String id, String title, int stills, Files file, String credit) {
+    Film(String id, String title, int stills, Files file, String credit, int... names) {
         this.id = id;
         this.title = title;
         this.stills = stills;
         this.file = file;
         this.credit = credit;
+        this.names = names;
+    }
+
+    /** Whether the names of the makers, or that of the film, are over the picture. A new name would not go with them. */
+    boolean named(int still) {
+        for (int i = 0; i < names.length; i += 2) {
+            if (still >= names[i] && still <= names[i + 1]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static Film of(String id) {
