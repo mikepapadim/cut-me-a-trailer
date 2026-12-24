@@ -1,0 +1,17 @@
+Cut Me a Trailer
+Licensed under the Apache License 2.0, see LICENSE.
+
+Films
+-----
+The stills in src/main/resources/META-INF/resources/stills are from these films, made smaller. The films themselves are
+downloaded from Wikimedia Commons when the demo runs. Trailers that you make with them are changed versions: keep the credit,
+which is on the last picture of each.
+
+Sprite Fright, © Blender Foundation, https://studio.blender.org/films/sprite-fright/, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Sintel, © Blender Foundation, https://durian.blender.org, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+
+Networks, downloaded when the demo runs
+---------------------------------------
+CLIP ViT-B/16, OpenAI, MIT License; ONNX version by Xenova
+Depth Anything V2 Small, Apache License 2.0; ONNX version by the onnx-community
+Qwen3 4B, Alibaba Cloud, Apache License 2.0; GGUF version by Unsloth

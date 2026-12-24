@@ -48,7 +48,8 @@ public class Studio {
             "the sun", "stars", "clouds", "a storm", "rain", "snow", "ice", "a mountain", "a desert", "a forest", "a dark forest at night", "a tree", "flowers", "grass", "a river", "the sea", "a beach", "a cave",
             "a city", "a street", "a market", "a village", "a castle", "ruins", "a house", "a room", "a kitchen", "an office", "a door", "a staircase", "a bridge", "a tent", "a car", "a train", "an airplane",
             "a boat", "a spaceship", "a computer", "a beautiful landscape", "a sunset", "a battlefield", "a party", "a concert", "a sport", "a temple", "a map", "a machine");
-    private static final List<String> USELESS = List.of("a black picture", "the end credits of a film, with many names", "white text on a dark background");
+    private static final List<String> USELESS = List.of("a black picture", "the end credits of a film, with many names", "white text on a dark background",
+            "the logo and the title of a film, in large letters");
 
     @Inject
     Director director;
@@ -255,7 +256,10 @@ public class Studio {
             for (int thing = 1; thing < THINGS.size(); thing++) {
                 best = found[thing][still] > found[best][still] ? thing : best;
             }
-            float worst = Math.max(bad[0][still], Math.max(bad[1][still], bad[2][still]));
+            float worst = -1;
+            for (float[] fits : bad) {
+                worst = Math.max(worst, fits[still]);
+            }
             good[still] = worst < found[best][still];
             if (good[still]) {
                 votes[best]++;
@@ -308,15 +312,18 @@ public class Studio {
         float[] mood = ask(() -> eye.read("a film still from " + wish));
         String told = ask(() -> some(mood));
         page.text(message("begin", Map.of("wish", wish, "things", told)));
-        director.direct(told, wish).subscribe().asStream().forEach(piece -> {
-            written.append(piece);
-            line.append(piece);
-            int end;
-            while ((end = line.indexOf("}")) >= 0) {
-                take(line.substring(0, end + 1), titles, mood, used, page, start);
-                line.delete(0, end + 1);
-            }
-        });
+        for (int attempt = 0; attempt < 3 && used.size() < Cut.RHYTHM.length; attempt++) { // now and then the model stops in the middle
+            line.setLength(0);
+            director.direct(told, wish).subscribe().asStream().forEach(piece -> {
+                written.append(piece);
+                line.append(piece);
+                int end;
+                while ((end = line.indexOf("}")) >= 0) {
+                    take(line.substring(0, end + 1), titles, mood, used, page, start);
+                    line.delete(0, end + 1);
+                }
+            });
+        }
         page.text(message("cut", Map.of("shots", used.size(), "millis", (System.nanoTime() - start) / 1e6)));
         if (used.size() < Cut.RHYTHM.length) {
             LOG.warnf("only %d shots for \"%s\": %s", used.size(), wish, written);
@@ -325,6 +332,9 @@ public class Studio {
 
     private void take(String line, Cut.Titles[] titles, float[] mood, List<Integer> used, Page page, long start) {
         Cut.Titles words = Cut.titles(line);
+        if (words != null && !titles[0].titles().isEmpty()) {
+            return; // from an earlier attempt
+        }
         if (words != null) {
             titles[0] = words;
             page.text(message("titles", Map.of("name", words.name(), "titles", words.titles(), "millis", (System.nanoTime() - start) / 1e6)));

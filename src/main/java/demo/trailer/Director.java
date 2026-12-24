@@ -24,12 +24,12 @@ public interface Director {
             Choose from the list only what fits the wish. Use the same person or thing in several shots, with different feelings and places. Do not go through the list.
 
             Some first lines, to show the tone:
-            Wish: a western. {"cliches":["a stranger","a duel","revenge"],"name":"DUST AND DEBT","titles":["This town had one rule","He broke it twice","High noon came early","Bring your own coffin"]}
+            Wish: a submarine film. {"cliches":["a leak","a captain","a countdown"],"name":"TOO DEEP","titles":["Rule one: no windows","Somebody wanted a window","Forty men held their breath","Thirty-nine were good at it"]}
             Wish: a heist film. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup"]}
             Wish: a robot romance. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch"]}
             Wish: a film about taxes. {"cliches":["a deadline","a dark office","one brave man"],"name":"FORM 27","titles":["They wanted the receipts","All of them","April has never been darker","File. Or be filed."]}
 
-            Ten shots, for the western, if the film shows a dog, a street, a man, dust, a door, the sun:
+            Ten shots, for another film, if the film shows a dog, a street, a man, dust, a door, the sun:
             {"see":"an empty street in the sun"}
             {"see":"a man standing in a door"}
             {"see":"a dog looking up, worried"}
