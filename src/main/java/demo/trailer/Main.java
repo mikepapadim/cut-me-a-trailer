@@ -7,6 +7,7 @@ import io.quarkus.runtime.annotations.QuarkusMain;
 public class Main {
 
     public static void main(String[] args) {
+        Tools.settings();
         Quarkus.run(args);
     }
 }

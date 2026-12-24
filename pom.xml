@@ -103,10 +103,14 @@
             </resource>
             <!-- the page shows these sources -->
             <resource>
-                <directory>src/main/java/demo/app</directory>
+                <directory>src/main/java/demo/trailer</directory>
                 <targetPath>code</targetPath>
                 <includes>
-                    <include>Waves.java</include>
+                    <include>Alike.java</include>
+                    <include>Cut.java</include>
+                    <include>Director.java</include>
+                    <include>Eye.java</include>
+                    <include>Galaxy.java</include>
                 </includes>
             </resource>
         </resources>
