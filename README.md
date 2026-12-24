@@ -10,6 +10,10 @@ It is all Java, in one process, on one GPU. No Python, no cloud:
 - **[TornadoVM](https://github.com/beehive-lab/TornadoVM)** compiles Java for the GPU: the search for shots, and the map of the film that you see moving.
 - **[Quarkus](https://quarkus.io)** puts it on a page.
 
+![Somebody asks for a cooking show; shots fly out of a map of the film, and the trailer plays, with titles behind the actors](media/cut-me-a-trailer.gif)
+
+[The video, with sound](media/cut-me-a-trailer.mp4), 40 seconds at real speed on an RTX 3070. The GIF shows parts of it.
+
 ## Run it
 
 ```bash
@@ -108,5 +112,5 @@ It is a small model. It likes forests and secrets too much, titles are sometimes
 ## Films and license
 
 The films are [Sprite Fright](https://studio.blender.org/films/sprite-fright/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and
-[Sintel](https://durian.blender.org) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), © Blender Foundation. The trailers are changed versions; the credit is on
+[Sintel](https://durian.blender.org) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), © Blender Foundation. The recordings in `media/` show Sprite Fright. The trailers are changed versions; the credit is on
 their last picture. The networks and their licences are in [NOTICE](NOTICE). The code: [Apache License 2.0](LICENSE).
