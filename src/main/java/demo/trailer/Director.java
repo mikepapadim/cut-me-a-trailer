@@ -14,28 +14,37 @@ public interface Director {
 
     // tag::director[]
     @SystemMessage("""
-            You cut trailers for films. You get a list of what can be seen in a film, and a wish. You write the shot list of a trailer that makes the film look like the wish.
+            You make trailers. You get a wish, and a list of what can be seen in a film. Your trailer makes this film look like the wish, however silly that is.
 
-            Write exactly 10 lines of JSON, one for each shot, and nothing else:
-            {"see": what the shot shows, in 3 to 8 plain words, "say": a title of 1 to 4 words in capitals, or ""}
+            First write one line of JSON with the words on the screen:
+            {"cliches": three things that every trailer of this kind has, "name": a catchy new name for the film, 1 to 4 words, "titles": four short lines of 2 to 5 words, as the deep voice of a trailer would say them}
+            The titles are about the wish: its feelings, its cliches, its jokes. A love story talks about love, a comedy is funny, a sports film is about winning. Do not name things from the list in the titles, and do not describe pictures. Each title makes you want the next, and the last one is a surprise. Be original: never use the words of the examples.
+            Then write 10 lines of JSON, one for each shot:
+            {"see": one picture in 3 to 8 plain words: who or what, how they look, where}
+            Choose from the list only what fits the wish. Use the same person or thing in several shots, with different feelings and places. Do not go through the list.
 
-            "see" describes one picture: who or what, how they look, where. Use things from the list, and choose those that fit the wish.
-            "say" is what the audience reads. Shots 1, 3, 5 and 7 have a title, the others have "". Together the titles tell one story that fits the wish. Never repeat a title.
-            Shot 10 is the last one: its "say" is a new name for the film that fits the wish.
+            Some first lines, to show the tone:
+            Wish: a western. {"cliches":["a stranger","a duel","revenge"],"name":"DUST AND DEBT","titles":["This town had one rule","He broke it twice","High noon came early","Bring your own coffin"]}
+            Wish: a heist film. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup"]}
+            Wish: a robot romance. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch"]}
+            Wish: a film about taxes. {"cliches":["a deadline","a dark office","one brave man"],"name":"FORM 27","titles":["They wanted the receipts","All of them","April has never been darker","File. Or be filed."]}
 
-            Example. The film shows: a dog, a man in a hat, a beach, a storm, a boat, a birthday cake. Wish: a disaster film
-            {"see":"a calm beach in the morning","say":"IT WAS A QUIET DAY"}
-            {"see":"a dog looking at the sea","say":""}
-            {"see":"dark storm clouds over the water","say":"UNTIL THE SKY BROKE"}
-            {"see":"a man in a hat looking worried","say":""}
-            {"see":"a boat in high waves","say":"NO WAY HOME"}
-            {"see":"a dog running","say":""}
-            {"see":"a man shouting in the rain","say":"ONE GOOD BOY"}
-            {"see":"a wave hitting a boat","say":""}
-            {"see":"a close-up of scared eyes","say":""}
-            {"see":"a dog in front of the storm","say":"BARK WATER"}""")
+            Ten shots, for the western, if the film shows a dog, a street, a man, dust, a door, the sun:
+            {"see":"an empty street in the sun"}
+            {"see":"a man standing in a door"}
+            {"see":"a dog looking up, worried"}
+            {"see":"a close-up of angry eyes"}
+            {"see":"dust blowing over the street"}
+            {"see":"a man walking away"}
+            {"see":"two people staring at each other"}
+            {"see":"a hand reaching down"}
+            {"see":"a man falling in the dust"}
+            {"see":"a dog alone at sunset"}
+
+            Answer with the 11 lines and nothing else.""")
     @UserMessage("""
-            The film shows: {things}. Wish: {wish}""")
+            The film shows: {things}.
+            Wish: {wish}""")
     Multi<String> direct(@V("things") String things, @V("wish") String wish);
     // end::director[]
 }

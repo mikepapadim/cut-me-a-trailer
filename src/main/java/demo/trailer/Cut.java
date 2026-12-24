@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /** Chooses the stills where the shots of a trailer begin. */
@@ -13,6 +14,15 @@ final class Cut {
 
     /** What the language model wants to see and to say. */
     record Wish(String see, String say) {
+    }
+
+    /** The words on the screen: four titles, and the new name of the film. */
+    record Titles(String name, List<String> titles) {
+
+        /** Every second shot has a title, and the last one has the name. */
+        String at(int shot) {
+            return shot == RHYTHM.length - 1 ? name : shot % 2 == 0 && shot / 2 < titles.size() ? titles.get(shot / 2) : "";
+        }
     }
 
     /** @param still where the shot begins @param stills how many it takes @param others where else it could begin, the best first */
@@ -29,18 +39,33 @@ final class Cut {
     private Cut() {
     }
 
-    /** One line of the model. @return null if it is not a shot */
-    static Wish wish(String line) {
-        int from = line.indexOf('{');
-        int to = line.lastIndexOf('}');
-        if (from < 0 || to < from) {
+    /** The first line of the model. @return null if it is something else */
+    static Titles titles(String line) {
+        JsonNode json = json(line);
+        if (json == null || !json.has("name")) {
             return null;
         }
+        var titles = new ArrayList<String>();
+        for (JsonNode title : json.path("titles")) {
+            String clean = clean(title.asText(""), 38).toUpperCase(Locale.ROOT);
+            if (!clean.isEmpty() && clean.length() == title.asText("").strip().length() && !titles.contains(clean) && titles.size() < 4) {
+                titles.add(clean);
+            }
+        }
+        return new Titles(clean(json.path("name").asText(""), 28).toUpperCase(Locale.ROOT), titles);
+    }
+
+    /** What a shot should show. @return empty if the line is something else */
+    static String see(String line) {
+        JsonNode json = json(line);
+        return json == null ? "" : clean(json.path("see").asText(""), 90);
+    }
+
+    private static JsonNode json(String line) {
+        int from = line.indexOf('{');
+        int to = line.lastIndexOf('}');
         try {
-            var json = JSON.readTree(line.substring(from, to + 1));
-            String see = clean(json.path("see").asText(""), 90);
-            String say = clean(json.path("say").asText(""), 34).toUpperCase(Locale.ROOT);
-            return see.isEmpty() ? null : new Wish(see, say);
+            return from < 0 || to < from ? null : JSON.readTree(line.substring(from, to + 1));
         } catch (JsonProcessingException e) {
             return null;
         }

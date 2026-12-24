@@ -282,13 +282,14 @@ public class Studio {
         var used = new ArrayList<Integer>();
         var line = new StringBuilder();
         var written = new StringBuilder();
+        var titles = new Cut.Titles[] {new Cut.Titles("", List.of())};
         page.text(message("begin", Map.of("wish", wish, "things", shows)));
         director.direct(shows, wish).subscribe().asStream().forEach(piece -> {
             written.append(piece);
             line.append(piece);
             int end;
             while ((end = line.indexOf("}")) >= 0) {
-                take(line.substring(0, end + 1), used, page, start);
+                take(line.substring(0, end + 1), titles, used, page, start);
                 line.delete(0, end + 1);
             }
         });
@@ -298,10 +299,16 @@ public class Studio {
         }
     }
 
-    private void take(String line, List<Integer> used, Page page, long start) {
-        Cut.Wish wish = used.size() < Cut.RHYTHM.length ? Cut.wish(line) : null;
-        if (wish != null) {
-            Cut.Shot shot = choose(used.size(), wish, used);
+    private void take(String line, Cut.Titles[] titles, List<Integer> used, Page page, long start) {
+        Cut.Titles words = Cut.titles(line);
+        if (words != null) {
+            titles[0] = words;
+            page.text(message("titles", Map.of("name", words.name(), "titles", words.titles(), "millis", (System.nanoTime() - start) / 1e6)));
+            return;
+        }
+        String see = Cut.see(line);
+        if (!see.isEmpty() && used.size() < Cut.RHYTHM.length) {
+            Cut.Shot shot = choose(used.size(), new Cut.Wish(see, titles[0].at(used.size())), used);
             if (shot != null) {
                 used.add(shot.still());
                 page.text(message("shot", Map.of("shot", shot, "millis", (System.nanoTime() - start) / 1e6)));
