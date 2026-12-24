@@ -119,7 +119,7 @@ async function yours(file) {
   ownFile = {url, title: file.name.replace(/\.[^.]+$/, '').slice(0, 60)}; film = {id: null, title: ownFile.title, step, stills: n, credit: ''}; pen.clearRect(0, 0, ...ATLAS); refresh();
   say('own', ownFile.title, {stills: n, step});
   const square = Object.assign(document.createElement('canvas'), {width: SIDE, height: SIDE}).getContext('2d', {willReadFrequently: true}), ready = new Map(); let next = 0, sent = 0;
-  const flush = () => { while (sent < n) { const size = Math.min(16, n - sent); for (let i = 0; i < size; i++) if (!ready.has(sent + i)) return; const m = new Uint8Array(8 + size * 3 * SIDE * SIDE); new DataView(m.buffer).setInt32(0, 1, true); for (let i = 0; i < size; i++) { m.set(ready.get(sent + i), 8 + i * 3 * SIDE * SIDE); ready.delete(sent + i); } socket.send(m); sent += size; } };
+  const flush = () => { while (sent < n) { const size = Math.min(4, n - sent); for (let i = 0; i < size; i++) if (!ready.has(sent + i)) return; const m = new Uint8Array(8 + size * 3 * SIDE * SIDE); new DataView(m.buffer).setInt32(0, 1, true); for (let i = 0; i < size; i++) { m.set(ready.get(sent + i), 8 + i * 3 * SIDE * SIDE); ready.delete(sent + i); } socket.send(m); sent += size; } };
   const mine = ownFile;
   await Promise.all(eyes.map(async v => { while (next < n && ownFile === mine) {
     const i = next++; await new Promise(ok => { v.onseeked = ok; v.currentTime = i * step + .02; });

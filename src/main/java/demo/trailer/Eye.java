@@ -16,7 +16,7 @@ import ai.beestream.jitnn.onnx.OnnxSession;
 final class Eye implements AutoCloseable {
 
     static final int SIDE = 224; // dots of a still, for the network
-    static final int TOGETHER = 16; // stills in one run
+    static final int TOGETHER = 4; // stills in one run; 16 are not faster, and need 1.5 GB more
     static final int WIDE = 392; // dots of a picture, for the depth
     static final int HIGH = 168;
     private static final float[] MEAN = {0.48145466f, 0.4578275f, 0.40821073f}; // of the pictures that CLIP learned from

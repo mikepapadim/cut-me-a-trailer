@@ -20,7 +20,7 @@ jbang trailer
 Then open http://localhost:8101. The first start downloads 3.6 GB: the networks and two films to `~/.cache/cut-me-a-trailer`, and the
 language model to `~/.langchain4j`. TornadoVM comes from Maven Central; there is no SDK to install.
 
-You need Linux x86-64, an NVIDIA GPU with 8 GB, its driver, and the CUDA toolkit 12.6 or newer. JBang fetches JDK 25 if you do not have it.
+You need Linux x86-64, an NVIDIA GPU with 8 GB (the demo takes 4.2), its driver, and the CUDA toolkit 12.6 or newer. JBang fetches JDK 25 if you do not have it.
 
 **Mac:** the Metal driver and MLX for Apple silicon are included, but nobody has run this demo on a Mac yet.
 [MAC_TESTING.md](MAC_TESTING.md) lists what is left to test.
