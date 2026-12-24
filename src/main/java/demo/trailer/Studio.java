@@ -327,9 +327,9 @@ public class Studio {
                 written.append(piece);
                 line.append(piece);
                 int end;
-                while ((end = line.indexOf("}")) >= 0) {
-                    take(line.substring(0, end + 1), titles, mood, style, used, page, start);
-                    line.delete(0, end + 1);
+                while ((end = Cut.end(line)) >= 0) {
+                    take(line.substring(0, end), titles, mood, style, used, page, start);
+                    line.delete(0, end);
                 }
             });
         }

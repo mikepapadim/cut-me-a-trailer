@@ -6,10 +6,6 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 /** Chooses the stills where the shots of a trailer begin. */
 final class Cut {
 
@@ -43,7 +39,8 @@ final class Cut {
     private static final int APART = 6; // stills between two shots
     private static final Pattern NAME = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
     private static final Pattern QUOTED = Pattern.compile("\"([^\"]+)\"");
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Pattern SEE = Pattern.compile("\"see\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern PART = Pattern.compile("\"titles\"[^}]*?(?=[\\]}]|\"see\")|" + SEE.pattern());
 
     private Cut() {
     }
@@ -68,18 +65,14 @@ final class Cut {
 
     /** What a shot should show. @return empty if the line is something else */
     static String see(String line) {
-        JsonNode json = json(line);
-        return json == null ? "" : clean(json.path("see").asText(""), 90);
+        var see = SEE.matcher(line);
+        return see.find() ? clean(see.group(1), 90) : "";
     }
 
-    private static JsonNode json(String line) {
-        int from = line.indexOf('{');
-        int to = line.lastIndexOf('}');
-        try {
-            return from < 0 || to < from ? null : JSON.readTree(line.substring(from, to + 1));
-        } catch (JsonProcessingException e) {
-            return null;
-        }
+    /** Where the first complete part of the text ends: the titles or one shot. The model does not always close its brackets. @return -1 if there is none yet */
+    static int end(CharSequence text) {
+        var part = PART.matcher(text);
+        return part.find() ? part.end() : -1;
     }
 
     private static String clean(String text, int most) {

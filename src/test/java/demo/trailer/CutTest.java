@@ -36,6 +36,26 @@ class CutTest {
     }
 
     @Test
+    void readsShotsAlsoWhenTheyAreAllInOneObject() {
+        for (String text : List.of("{\"cliches\":[\"a\"],\"name\":\"X\",\"titles\":[\"One\",\"Two\"]}\n{\"see\":\"a dog\"}\n{\"see\":\"a cat\"}",
+                "{\"cliches\": [\"a\"], \"name\": \"X\", \"titles\": [\"One\", \"Two\"], \"see\": \"a dog\", \"see\": \"a cat\"}", "{\"name\":\"X\",\"titles\":[\"One\",\"Two\"}\n{\"see\":\"a dog\"}{\"see\":\"a cat\"}")) {
+            var line = new StringBuilder();
+            var parts = new ArrayList<String>();
+            for (char letter : text.toCharArray()) { // as it comes from the model
+                line.append(letter);
+                for (int end = Cut.end(line); end >= 0; end = Cut.end(line)) {
+                    parts.add(line.substring(0, end));
+                    line.delete(0, end);
+                }
+            }
+            assertEquals(3, parts.size(), text);
+            assertEquals(List.of("ONE", "TWO"), Cut.titles(parts.get(0)).titles());
+            assertEquals("a dog", Cut.see(parts.get(1)));
+            assertEquals("a cat", Cut.see(parts.get(2)));
+        }
+    }
+
+    @Test
     void takesTheBestStillThatCanBeUsed() {
         var fits = new float[400];
         var usable = new boolean[400];

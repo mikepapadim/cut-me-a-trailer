@@ -47,8 +47,8 @@ public interface Director {
 
             Answer with the 15 lines and nothing else.""")
     @UserMessage("""
-            The film shows: {things}.
-            Wish: {wish}""")
+            Wish: {wish}.
+            The first line is only about this wish. For the 14 shots after it, the film shows: {things}.""")
     Multi<String> direct(@V("things") String things, @V("wish") String wish);
     // end::director[]
 }
