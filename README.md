@@ -36,7 +36,13 @@ You need Linux x86-64, an NVIDIA GPU with 8 GB, its driver, and the CUDA toolkit
 The first run builds the demo and records an [AOT cache](https://openjdk.org/jeps/514). Later runs start from that cache. It needs
 JDK 25 on the `PATH` or in `JAVA_HOME`. `./run.sh --plain` starts without the cache.
 
-LEYDEN_TABLE
+| Median of 5 starts, RTX 3070, JDK 25.0.1 | Without | With |
+|---|---:|---:|
+| The page answers | 0.40 s | 0.18 s |
+| The film is looked at, and you can search it | 12.0 s | 11.5 s |
+| The director is ready | 15.4 s | 15.1 s |
+
+Most of that time is loading the networks and looking at 1,260 stills, and the cache does not help there.
 
 ## Try
 
@@ -84,9 +90,16 @@ use cuBLAS and cuDNN on NVIDIA. MathDx is not used: nothing here needs a Fourier
 
 [`tools/moods.py`](tools/moods.py) asks for 20 kinds of film and counts. On an RTX 3070, with Sprite Fright:
 
-MOODS_TABLE
+| | |
+|---|---:|
+| Trailers with all ten shots, four titles and a name | 20 of 20 |
+| Different titles, of 100 | 96 |
+| First shot after (median) | 0.8 s |
+| Whole trailer after (median) | 1.8 s |
 
-It is a small model. Titles are sometimes odd, and now and then the picture does not show what the title says. That is often the best part.
+Now and then the model stops in the middle; then Java asks again.
+
+It is a small model. It likes forests and secrets too much, titles are sometimes odd, and now and then the picture does not show what the title says. That is often the best part.
 
 ## Tests
 
