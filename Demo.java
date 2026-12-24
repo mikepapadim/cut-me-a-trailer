@@ -14,6 +14,8 @@
 //DEPS ai.beestream:jitnn-onnx:0.3.0
 //DEPS io.quarkiverse.langchain4j:quarkus-langchain4j-jitllm:2.0.0
 //DEPS io.github.beehive-lab:jitllm:3.3.0-jdk22plus
+//DEPS com.qxotic:jinfer-inflect2:0.4.1
+//DEPS com.qxotic:jam-native:0.4.1
 //SOURCES src/main/java/demo/trailer/Alike.java
 //SOURCES src/main/java/demo/trailer/Cut.java
 //SOURCES src/main/java/demo/trailer/Director.java
@@ -29,6 +31,7 @@
 //SOURCES src/main/java/demo/trailer/StudioSocket.java
 //SOURCES src/main/java/demo/trailer/Style.java
 //SOURCES src/main/java/demo/trailer/Tools.java
+//SOURCES src/main/java/demo/trailer/Voice.java
 //SOURCES src/main/java/demo/trailer/Words.java
 //FILES META-INF/resources/app.js=src/main/resources/META-INF/resources/app.js
 //FILES META-INF/resources/index.html=src/main/resources/META-INF/resources/index.html
@@ -72,5 +75,6 @@
 //FILES code/Director.java=src/main/java/demo/trailer/Director.java
 //FILES code/Eye.java=src/main/java/demo/trailer/Eye.java
 //FILES code/Galaxy.java=src/main/java/demo/trailer/Galaxy.java
+//FILES code/Voice.java=src/main/java/demo/trailer/Voice.java
 //COMPILE_OPTIONS -parameters
 //RUNTIME_OPTIONS --enable-native-access=ALL-UNNAMED --add-modules=jdk.incubator.vector -XX:MaxDirectMemorySize=16g

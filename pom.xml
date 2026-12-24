@@ -13,6 +13,7 @@
         <quarkus-langchain4j.version>2.0.0</quarkus-langchain4j.version>
         <jitllm.version>3.3.0-jdk22plus</jitllm.version>
         <jitnn.version>0.3.0</jitnn.version>
+        <jinfer.version>0.4.1</jinfer.version>
         <tornadovm.version>8.3.1-jdk22plus</tornadovm.version>
     </properties>
 
@@ -89,6 +90,17 @@
             <artifactId>jitllm</artifactId>
             <version>${jitllm.version}</version>
         </dependency>
+        <!-- the narrator, on the CPU -->
+        <dependency>
+            <groupId>com.qxotic</groupId>
+            <artifactId>jinfer-inflect2</artifactId>
+            <version>${jinfer.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.qxotic</groupId>
+            <artifactId>jam-native</artifactId>
+            <version>${jinfer.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -111,6 +123,7 @@
                     <include>Director.java</include>
                     <include>Eye.java</include>
                     <include>Galaxy.java</include>
+                    <include>Voice.java</include>
                 </includes>
             </resource>
         </resources>

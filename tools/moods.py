@@ -12,7 +12,7 @@ for wish in WISHES:
     end = next(m for m in all if m['kind'] == 'cut')
     times.append(end['millis']); first.append(got[0]['millis'] if got else 0)
     lines += says
-    good = len(got) == 10 and len(says) == 5 and len(set(says)) == len(says) and bool(got[-1]['shot']['say'])
+    good = len(got) == 14 and len(says) == 6 and len(set(says)) == len(says) and bool(got[-1]['shot']['say'])
     ok += good; shots += len(got); repeated += len(says) - len(set(says))
     fit = sum(m['shot']['fit'] for m in got) / max(1, len(got))
     print(f"{'ok ' if good else 'BAD'} {wish}: {len(got)} shots, fit {fit:.1f}, first {first[-1]:.0f} ms, all {times[-1]:.0f} ms | {' / '.join(says)}")
@@ -26,7 +26,7 @@ if len(sys.argv) > 1:
     from PIL import Image, ImageDraw
     import os
     stills = os.path.join(os.path.dirname(__file__), '../src/main/resources/META-INF/resources/stills/sprite-fright')
-    page = Image.new('RGB', (10 * 160, len(rows) * 84)); pen = ImageDraw.Draw(page); sheets = {}
+    page = Image.new('RGB', (14 * 160, len(rows) * 84)); pen = ImageDraw.Draw(page); sheets = {}
     for y, (wish, got) in enumerate(rows):
         for x, m in enumerate(got):
             s = m['shot']['still'] + m['shot']['stills'] // 2

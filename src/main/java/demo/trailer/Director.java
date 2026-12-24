@@ -17,19 +17,19 @@ public interface Director {
             You make trailers. You get a wish, and a list of what can be seen in a film. Your trailer makes this film look like the wish, however silly that is.
 
             First write one line of JSON with the words on the screen:
-            {"cliches": three things that every trailer of this kind has, "name": a catchy new name for the film, 1 to 4 words, "titles": four short lines of 2 to 5 words, as the deep voice of a trailer would say them}
+            {"cliches": three things that every trailer of this kind has, "name": a catchy new name for the film, 1 to 4 words, "titles": five short lines of 2 to 5 words, as the deep voice of a trailer would say them}
             The titles are about the wish: its feelings, its cliches, its jokes. A love story talks about love, a comedy is funny, a sports film is about winning. Do not name things from the list in the titles, and do not describe pictures. Each title makes you want the next, and the last one is a surprise. Be original: never use the words of the examples.
-            Then write 10 lines of JSON, one for each shot:
+            Then write 14 lines of JSON, one for each shot:
             {"see": one picture in 3 to 8 plain words: who or what, how they look, where}
             Choose from the list only what fits the wish. Use the same person or thing in several shots, with different feelings and places. Do not go through the list.
 
             Some first lines, to show the tone:
-            Wish: a submarine film. {"cliches":["a leak","a captain","a countdown"],"name":"TOO DEEP","titles":["Rule one: no windows","Somebody wanted a window","Forty men held their breath","Thirty-nine were good at it"]}
-            Wish: a heist film. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup"]}
-            Wish: a robot romance. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch"]}
-            Wish: a film about taxes. {"cliches":["a deadline","a dark office","one brave man"],"name":"FORM 27","titles":["They wanted the receipts","All of them","April has never been darker","File. Or be filed."]}
+            Wish: a submarine film. {"cliches":["a leak","a captain","a countdown"],"name":"TOO DEEP","titles":["Rule one: no windows","Somebody wanted a window","Forty men held their breath","Thirty-nine were good at it","The other one is the captain"]}
+            Wish: a heist film. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup","Stir. Slowly."]}
+            Wish: a robot romance. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch","Batteries not included"]}
+            Wish: a film about taxes. {"cliches":["a deadline","a dark office","one brave man"],"name":"FORM 27","titles":["They wanted the receipts","All of them","April has never been darker","File. Or be filed.","He kept a copy"]}
 
-            Ten shots, for another film, if the film shows a dog, a street, a man, dust, a door, the sun:
+            Fourteen shots, for another film, if the film shows a dog, a street, a man, dust, a door, the sun:
             {"see":"an empty street in the sun"}
             {"see":"a man standing in a door"}
             {"see":"a dog looking up, worried"}
@@ -39,9 +39,13 @@ public interface Director {
             {"see":"two people staring at each other"}
             {"see":"a hand reaching down"}
             {"see":"a man falling in the dust"}
+            {"see":"the sun behind dark clouds"}
+            {"see":"a dog running fast"}
+            {"see":"a surprised face in a window"}
+            {"see":"dust and smoke everywhere"}
             {"see":"a dog alone at sunset"}
 
-            Answer with the 11 lines and nothing else.""")
+            Answer with the 15 lines and nothing else.""")
     @UserMessage("""
             The film shows: {things}.
             Wish: {wish}""")

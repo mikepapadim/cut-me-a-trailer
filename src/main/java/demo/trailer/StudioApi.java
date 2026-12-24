@@ -15,6 +15,7 @@ import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -34,6 +35,9 @@ public class StudioApi {
 
     @Inject
     Studio studio;
+
+    @Inject
+    Voice voice;
 
     @ConfigProperty(name = "quarkus.http.port")
     int port;
@@ -119,6 +123,14 @@ public class StudioApi {
         return all;
     }
 
+    /** A title, as the narrator says it. */
+    @GET
+    @Path("/voice")
+    @Produces("audio/wav")
+    public java.util.concurrent.CompletionStage<byte[]> voice(@QueryParam("say") @jakarta.ws.rs.DefaultValue("") String say) {
+        return voice.say(say.substring(0, Math.min(60, say.length())));
+    }
+
     /** Parts of the source, for "Show the code". */
     @GET
     @Path("/code")
@@ -126,6 +138,7 @@ public class StudioApi {
         var parts = new java.util.LinkedHashMap<String, String>();
         parts.put("jitNN: what is in a still", part("Eye", "eye"));
         parts.put("jitLLM: the director", part("Director", "director"));
+        parts.put("jinfer: the narrator", part("Voice", "voice"));
         parts.put("TornadoVM: the map", part("Galaxy", "kernels"));
         parts.put("CUDA Tile in Java", part("Alike", "tile"));
         parts.put("Choosing a shot", part("Cut", "cut"));

@@ -17,10 +17,10 @@ final class Cut {
     record Wish(String see, String say) {
     }
 
-    /** The words on the screen: four titles, and the new name of the film. */
+    /** The words on the screen: five titles, and the new name of the film. */
     record Titles(String name, List<String> titles) {
 
-        /** Every second shot has a title, and the last one has the name. */
+        /** Every second shot has a title, then come the fast ones, and the last one has the name. */
         String at(int shot) {
             return shot == SHOTS - 1 ? name : shot % 2 == 0 && shot / 2 < titles.size() ? titles.get(shot / 2) : "";
         }
@@ -35,7 +35,7 @@ final class Cut {
         float alike(int a, int b);
     }
 
-    static final int SHOTS = 10;
+    static final int SHOTS = 14;
     static final int OTHERS = 6;
     private static final double SAME_SHOT = 0.80; // neighbours that are less alike have a cut between them
     private static final double MOOD = 0.5; // how much the feeling of a still counts, next to what it shows
@@ -57,7 +57,7 @@ final class Cut {
         }
         var titles = new ArrayList<String>(); // read by hand: the model sometimes forgets a bracket
         var quoted = QUOTED.matcher(line.substring(from + 8));
-        while (quoted.find() && titles.size() < 4) {
+        while (quoted.find() && titles.size() < 5) {
             String clean = clean(quoted.group(1), 38).toUpperCase(Locale.ROOT);
             if (!clean.isEmpty() && clean.length() == quoted.group(1).strip().length() && !titles.contains(clean) && !clean.equals("NAME")) {
                 titles.add(clean);
@@ -102,7 +102,7 @@ final class Cut {
         double[] fits = standard(shows, usable);
         double[] moods = standard(feels, usable);
         var points = new double[count];
-        for (int apart : new int[] {APART + stills, stills, 0}) { // a short video has no room for ten shots that are far apart
+        for (int apart : new int[] {APART + stills, stills, 0}) { // a short video has no room for fourteen shots that are far apart
             if (points(points, stills, fits, moods, usable, film, used, apart)) {
                 break;
             }

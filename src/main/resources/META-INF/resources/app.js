@@ -1,7 +1,7 @@
 import {Theatre} from './theatre.js';
 const $ = id => document.getElementById(id);
 const CELL = [128, 54], SHEET = [1280, 540], ATLAS = [2560, 5940], MOST = 2048, SIDE = 224;
-const SHOTS = 10;
+const SHOTS = 14;
 const MOODS = ['a horror film', 'a love story', 'a comedy', 'a war film', 'a cooking show', 'a nature documentary', 'a film noir', 'a musical'];
 let films = [], film = null, status = {}, looked = 0, count = 0, usable = [], places = null, shots = [], titles = null, style = 'drama', wish = '', socket, found = null, editing = -1, busy = false, ownFile = null;
 
@@ -184,7 +184,7 @@ function hear(m) {
   } else if (m.kind === 'looked') { looked = m.stills; if (!places) aim(); }
   else if (m.kind === 'shows') { usable = m.usable; }
   else if (m.kind === 'begin') { style = m.style; }
-  else if (m.kind === 'titles') { titles = m; hint(m.name); }
+  else if (m.kind === 'titles') { titles = m; hint(m.name); [...m.titles, m.name].forEach(t => theatre.learn(t)); }
   else if (m.kind === 'shot') {
     const i = m.shot.number; if (!shots.length) first = m.millis; shots[i] = m.shot; aim(); fill(i, m.shot, true); if (i === editing && !$('edit').hidden) edit(i);
   } else if (m.kind === 'cut') {
