@@ -14,13 +14,13 @@ unset TORNADOVM_HOME
 
 ## Checklist
 
-- [ ] **1. The tests pass.** `./mvnw package`: 12 tests, 0 failures, and a line `products by MLX`. If `theFastestWayIsRight` says
+- [ ] **1. The tests pass.** `./mvnw package`: 16 tests, 0 failures, and a line `products by MLX`. If `theFastestWayIsRight` says
       "neither cuBLAS nor MLX works here", MLX is the problem; the demo still runs, with the plain kernel.
 - [ ] **2. Metal is picked.** `./run.sh --plain` prints `the GPU has looked at a film after ... ms: Apple M..., products by MLX`, and later
       `the director is ready`. If it says CPU, or reports an error, stop here and report it.
-- [ ] **3. It works.** Open http://localhost:8101. The stills move into groups. Choose "horror film": ten shots fly to the line, with titles.
+- [ ] **3. It works.** Open http://localhost:8101. The stills move into groups. Choose "horror film": fourteen shots fly to the line, with titles.
 - [ ] **4. Titles stand behind actors.** Play the trailer. Actors cover parts of the titles, and the edge follows them.
-- [ ] **5. Sound and saving**, in Safari and in Chrome. Save as video: the file plays, with sound. Safari may not play the films (WebM); note what it says.
+- [ ] **5. Sound, the narrator and saving**, in Safari and in Chrome. Save as video: the file plays, with sound. Safari may not play the films (WebM); note what it says.
 - [ ] **6. Your own video.** Take one from the phone, at least 25 seconds.
 - [ ] **7. JBang works.** `jbang trailer`, then step 3 again.
 - [ ] **8. Leyden works.** `./run.sh --rebuild` prints `Recording the AOT cache, once`, then starts. Stop it and run `./run.sh`: it starts without

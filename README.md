@@ -1,18 +1,19 @@
 # Cut Me a Trailer
 
-Say "make it a horror film", and two seconds later there is a trailer: ten shots from the film, new titles, a new name, and the sound.
-Say "funnier", and it is cut again.
+Say "a heist film about a sandwich", and two seconds later there is a trailer: fourteen shots from the film, new titles, a new name, music, and a
+deep voice that reads it all out. Say "funnier", and it is cut again.
 
-It is all Java, in one process, on one GPU. No Python, no cloud:
+It is all Java, in one process, on one computer. No Python, no cloud:
 
 - **[jitNN](https://github.com/beestream-ai/jitNN)** looks at every still of the film, and finds out how near things are, so that the titles stand *behind* the actors.
 - **[jitLLM](https://github.com/beehive-lab/jitLLM)** runs the director, a language model, through [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/).
 - **[TornadoVM](https://github.com/beehive-lab/TornadoVM)** compiles Java for the GPU: the search for shots, and the map of the film that you see moving.
+- **[jinfer](https://github.com/qxoticai/qxotic)** speaks, on the CPU, with a network of 10 MB, while the GPU is busy with the film.
 - **[Quarkus](https://quarkus.io)** puts it on a page.
 
-![Somebody asks for a cooking show; shots fly out of a map of the film, and the trailer plays, with titles behind the actors](media/cut-me-a-trailer.gif)
+![Somebody asks for a heist film about a sandwich; shots fly out of a map of the film, and the trailer plays, with titles behind the actors](media/cut-me-a-trailer.gif)
 
-[The video, with sound](media/cut-me-a-trailer.mp4), 40 seconds at real speed on an RTX 3070. The GIF shows parts of it.
+[The video, with sound](media/cut-me-a-trailer.mp4), 45 seconds at real speed on an RTX 3070. The GIF shows parts of it.
 
 ## Run it
 
@@ -69,11 +70,14 @@ film ─> stills ─> CLIP (jitNN) ─> 512 numbers each ─┬─> map (Tornado
 1. **Looking.** [CLIP](https://github.com/openai/CLIP) turns stills and sentences into numbers that can be compared. [`Eye`](src/main/java/demo/trailer/Eye.java) runs it from its ONNX file.
 2. **The map.** [`Galaxy`](src/main/java/demo/trailer/Galaxy.java) compares all stills with each other, and lets those that are alike
    pull each other closer (t-SNE), in kernels written in Java.
-3. **Directing.** The language model never sees the film. It gets the wish and a list of what CLIP found, and writes titles and ten
+3. **Directing.** The language model never sees the film. It gets the wish and a list of what CLIP found, and writes titles and fourteen
    lines like "a girl looking back, scared". See [`Director`](src/main/java/demo/trailer/Director.java).
 4. **Cutting.** [`Cut`](src/main/java/demo/trailer/Cut.java) finds the best still for each line while the model still writes the next one. No black pictures, no credits, no cut inside a shot, nothing twice.
 5. **Playing.** The page sends each picture of a shot with a title to the server, [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2)
-   says how near everything is, and what is nearer than the title covers it. The booms are made in the browser.
+   says how near everything is, and what is nearer than the title covers it. In the last shot time stops, and the camera moves on through the depth.
+6. **Look and music.** CLIP also says which of ten kinds of film a wish is most like. Each kind has its colours, its rhythm of cuts, and its
+   music, which [a few rules](src/main/resources/META-INF/resources/music.js) write in the browser. Nothing is a recording.
+7. **The narrator.** [`Voice`](src/main/java/demo/trailer/Voice.java) reads the titles with [Inflect](https://github.com/owenawsong/Inflect), a line of 2 seconds in about 0.3 on an i9-14900. The browser makes the voice deeper.
 
 ### Which library multiplies?
 
@@ -96,12 +100,12 @@ use cuBLAS and cuDNN on NVIDIA. MathDx is not used: nothing here needs a Fourier
 
 | | |
 |---|---:|
-| Trailers with all ten shots, four titles and a name | 19 of 20 |
-| Different titles, of 97 | 93 |
+| Trailers with all fourteen shots, five titles and a name | 20 of 20 |
+| Different titles, of 120 | 117 |
 | First shot after (median) | 0.8 s |
-| Whole trailer after (median) | 1.8 s |
+| Whole trailer after (median) | 2.2 s |
 
-The one that failed had all its shots, but only one title. If the model stops in the middle, Java asks again.
+Other runs lost a title now and then. If the model stops in the middle, Java asks again.
 
 It is a small model. It likes forests and secrets too much, titles are sometimes odd, and now and then the picture does not show what the title says. That is often the best part.
 
