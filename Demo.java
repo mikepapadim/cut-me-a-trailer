@@ -1,6 +1,7 @@
 ///usr/bin/env -S -u TORNADOVM_HOME jbang "$0" "$@" ; exit $?
 //JAVA 25+
 //DESCRIPTION Cut Me a Trailer: name a mood, and a film becomes a trailer, in Java on the GPU
+//DEPS com.qxotic:jinfer-bom:0.4.1@pom
 //DEPS io.quarkus:quarkus-bom:4.0.1@pom
 //DEPS io.quarkus:quarkus-rest-jackson
 //DEPS io.quarkus:quarkus-websockets-next
