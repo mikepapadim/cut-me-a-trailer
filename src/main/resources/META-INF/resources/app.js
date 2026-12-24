@@ -196,7 +196,7 @@ function facts() { if (server) $('server').innerHTML = `Quarkus ${server.version
 function connect() {
   socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/studio`); socket.binaryType = 'arraybuffer';
   socket.onmessage = e => { if (typeof e.data === 'string') { hear(JSON.parse(e.data)); return; } const kind = new DataView(e.data).getInt32(0, true); if (kind === 1) { places = new Float32Array(e.data, 4); aim(); } else theatre.depth(new DataView(e.data).getInt32(4, true), new Uint8Array(e.data, 8)); };
-  socket.onclose = () => { hint('The server has stopped'); busy = false; status = {}; setTimeout(connect, 1500); };
+  socket.onclose = () => { hint('The server has stopped'); busy = false; status = {film: status.film}; setTimeout(connect, 1500); };
 }
 let code = null;
 const colour = text => text.replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'})[c]).replace(/("""[\s\S]*?"""|"(?:[^"\\\n]|\\.)*")|(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|(@\w+)|\b(static|void|float|int|for|if|else|return|new|var|final|boolean|double|true|false|private|public)\b/g, (all, s, c, a, k) => s ? `<span class="n">${s}</span>` : c ? `<span class="c">${c}</span>` : a ? `<span class="a">${a}</span>` : `<span class="k">${k}</span>`);

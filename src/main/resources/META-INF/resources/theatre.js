@@ -44,6 +44,7 @@ export class Theatre {
   }
   /** The depth of a picture is back. It is shown together with the picture that it belongs to. */
   depth(number, near) {
+    if (!near.length) { this.flat = true; this.info('No depth: the GPU has no memory left. The titles stand in front.'); return; }
     if (this.waiting?.number !== number) return;
     const gl = this.gl, took = performance.now() - this.waiting.asked; this.waiting = null; this.times.push(took); if (this.times.length > 30) this.times.shift();
     [this.t[0], this.t[3]] = [this.t[3], this.t[0]]; this.held = true;
@@ -86,7 +87,7 @@ export class Theatre {
     v.pause(); if (Math.abs(v.currentTime - time) < .001 && v.readyState >= 2) return; await new Promise(ok => { v.onseeked = ok; v.currentTime = time; });
   }
   async play({url, step, shots, credit, save}) {
-    this.stop(); const run = ++this.run, on = () => this.run === run; this.open(); this.made?.forEach(n => { try { n.stop(); } catch { /* it had ended */ } }); this.made = []; this.info('');
+    this.stop(); const run = ++this.run, on = () => this.run === run; this.open(); this.made?.forEach(n => { try { n.stop(); } catch { /* it had ended */ } }); this.made = []; this.info(''); this.flat = false;
     shots = shots.filter(Boolean); const time = s => s.still * step + .06;
     try { await Promise.all([this.seek(this.videos[0], url, time(shots[0])), shots[1] && this.seek(this.videos[1], url, time(shots[1]))]); } catch (e) { this.info(e.message); return; }
     if (!on()) return;
@@ -98,7 +99,7 @@ export class Theatre {
       await v.play().catch(() => {}); g.cancelScheduledValues(0); g.setTargetAtTime(.5, now(), .04); g.setTargetAtTime(0, end - .12, .05);
       await new Promise(done => { const tick = () => {
         if (!on()) { done(); return; } const t = now() - start, left = end - now(); if (left <= 0) { done(); return; }
-        const masked = this.behind && Boolean(shot.say);
+        const masked = this.behind && !this.flat && Boolean(shot.say);
         if (masked) { if (!this.waiting) this.send(v, crop); else if (performance.now() - this.waiting.asked > 400) this.waiting = null; } 
         const fits = masked && this.held; if (!fits) this.upload(0, v);
         const slow = i < 7, title = shot.say ? Math.min(1, Math.max(0, (t - .3) / .25)) * Math.min(1, last ? 1 : Math.max(0, left / .25)) : 0;

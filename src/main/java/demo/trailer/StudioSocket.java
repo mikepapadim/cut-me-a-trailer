@@ -102,7 +102,13 @@ public class StudioSocket {
         if (kind == STILLS) {
             studio.own(colours);
         } else if (kind == PICTURE && colours.length == 3 * Eye.WIDE * Eye.HIGH) {
-            byte[] near = studio.near(colours);
+            byte[] near;
+            try {
+                near = studio.near(colours);
+            } catch (RuntimeException e) { // most likely no memory left on the GPU; the trailer goes on without depth
+                Logger.getLogger("Trailer").warnf("no depth: %s", e.getMessage());
+                near = new byte[0];
+            }
             page.bytes(ByteBuffer.allocate(8 + near.length).order(ByteOrder.LITTLE_ENDIAN).putInt(PICTURE).putInt(number).put(near).array());
         }
     }
