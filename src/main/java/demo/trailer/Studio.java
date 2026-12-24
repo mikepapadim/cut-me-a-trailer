@@ -316,6 +316,9 @@ public class Studio {
         String told = ask(() -> some(mood));
         page.text(message("begin", Map.of("wish", wish, "things", told)));
         for (int attempt = 0; attempt < 3 && used.size() < Cut.RHYTHM.length; attempt++) { // now and then the model stops in the middle
+            if (attempt > 0) {
+                LOG.infof("the model stopped after %d shots; asking again", used.size());
+            }
             line.setLength(0);
             director.direct(told, wish).subscribe().asStream().forEach(piece -> {
                 written.append(piece);

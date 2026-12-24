@@ -8,7 +8,7 @@ import io.smallrye.mutiny.Multi;
 import jakarta.enterprise.context.ApplicationScoped;
 
 /** The language model: Qwen3 in jitLLM on the GPU, in this process. It never sees the film, only words for what is in it. */
-@RegisterAiService
+@RegisterAiService(chatMemoryProviderSupplier = RegisterAiService.NoChatMemoryProviderSupplier.class) // every wish is a new start
 @ApplicationScoped
 public interface Director {
 
