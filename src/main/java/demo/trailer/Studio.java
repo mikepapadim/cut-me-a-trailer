@@ -323,7 +323,8 @@ public class Studio {
                 LOG.infof("the model stopped after %d shots; asking again", used.size());
             }
             line.setLength(0);
-            director.direct(told, wish).subscribe().asStream().forEach(piece -> {
+            String list = attempt == 0 ? told : ask(() -> some(mood)); // the same question gets the same answer
+            director.direct(list, wish).subscribe().asStream().forEach(piece -> {
                 written.append(piece);
                 line.append(piece);
                 int end;

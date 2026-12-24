@@ -24,10 +24,10 @@ public interface Director {
             Choose from the list only what fits the wish. Use the same person or thing in several shots, with different feelings and places. Do not go through the list.
 
             Some first lines, to show the tone:
-            Wish: a submarine film. {"cliches":["a leak","a captain","a countdown"],"name":"TOO DEEP","titles":["Rule one: no windows","Somebody wanted a window","Forty men held their breath","Thirty-nine were good at it","The other one is the captain"]}
-            Wish: a heist film. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup","Stir. Slowly."]}
-            Wish: a robot romance. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch","Batteries not included"]}
-            Wish: a film about taxes. {"cliches":["a deadline","a dark office","one brave man"],"name":"FORM 27","titles":["They wanted the receipts","All of them","April has never been darker","File. Or be filed.","He kept a copy"]}
+            Wish: a submarine with one window. {"cliches":["a leak","a captain","a countdown"],"name":"TOO DEEP","titles":["Rule one: no windows","Somebody wanted a window","Forty men held their breath","Thirty-nine were good at it","The other one is the captain"]}
+            Wish: nine thieves in a kitchen. {"cliches":["a crew","a plan","a betrayal"],"name":"THE LAST SPOON","titles":["Nine thieves. One kitchen.","The plan was perfect","The cat was not","Trust nobody with soup","Stir. Slowly."]}
+            Wish: a toaster in love. {"cliches":["a first look","a fight","a kiss in the rain"],"name":"HEART DRIVE","titles":["Built to serve","Wired to feel","She pressed every button","Love has no off switch","Batteries not included"]}
+            Wish: a parking ticket thriller. {"cliches":["a deadline","a dark street","one brave man"],"name":"METER RUNNING","titles":["He parked for a minute","One minute","The ticket was only the beginning","Pay. Or be towed.","He kept the receipt"]}
 
             Fourteen shots, for another film, if the film shows a dog, a street, a man, dust, a door, the sun:
             {"see":"an empty street in the sun"}
