@@ -92,12 +92,12 @@ use cuBLAS and cuDNN on NVIDIA. MathDx is not used: nothing here needs a Fourier
 
 | | |
 |---|---:|
-| Trailers with all ten shots, four titles and a name | 20 of 20 |
-| Different titles, of 100 | 96 |
+| Trailers with all ten shots, four titles and a name | 19 of 20 |
+| Different titles, of 97 | 93 |
 | First shot after (median) | 0.8 s |
 | Whole trailer after (median) | 1.8 s |
 
-Now and then the model stops in the middle; then Java asks again.
+The one that failed had all its shots, but only one title. If the model stops in the middle, Java asks again.
 
 It is a small model. It likes forests and secrets too much, titles are sometimes odd, and now and then the picture does not show what the title says. That is often the best part.
 
