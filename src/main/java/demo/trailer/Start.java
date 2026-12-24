@@ -1,4 +1,4 @@
-package demo.app;
+package demo.trailer;
 
 import java.lang.management.ManagementFactory;
 
