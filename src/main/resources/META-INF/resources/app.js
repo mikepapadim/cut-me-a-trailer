@@ -1,9 +1,9 @@
 import {Theatre} from './theatre.js';
 const $ = id => document.getElementById(id);
 const CELL = [128, 54], SHEET = [1280, 540], ATLAS = [2560, 5940], MOST = 2048, SIDE = 224;
-const RHYTHM = [3.4, 2.4, 3.0, 2.0, 2.6, 1.6, 2.4, 1.1, 1.1, 3.6];
+const SHOTS = 10;
 const MOODS = ['a horror film', 'a love story', 'a comedy', 'a war film', 'a cooking show', 'a nature documentary', 'a film noir', 'a musical'];
-let films = [], film = null, status = {}, looked = 0, count = 0, usable = [], places = null, shots = [], titles = null, wish = '', socket, found = null, editing = -1, busy = false, ownFile = null;
+let films = [], film = null, status = {}, looked = 0, count = 0, usable = [], places = null, shots = [], titles = null, style = 'drama', wish = '', socket, found = null, editing = -1, busy = false, ownFile = null;
 
 // ---- every still in one big picture
 const atlas = Object.assign(document.createElement('canvas'), {width: ATLAS[0], height: ATLAS[1]}), pen = atlas.getContext('2d', {willReadFrequently: false});
@@ -132,7 +132,7 @@ async function yours(file) {
 document.ondragover = e => e.preventDefault(); document.ondrop = e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('video/')) yours(f); };
 
 // ---- the trailer
-const slots = RHYTHM.map((seconds, i) => { const li = document.createElement('li'), b = Object.assign(document.createElement('button'), {ariaLabel: `Shot ${i + 1}`, onclick: () => edit(i)}); li.append(b); $('line').append(li); return li; });
+const slots = Array.from({length: SHOTS}, (_, i) => { const li = document.createElement('li'), b = Object.assign(document.createElement('button'), {ariaLabel: `Shot ${i + 1}`, onclick: () => edit(i)}); li.append(b); $('line').append(li); return li; });
 function fill(i, shot, fly) {
   const li = slots[i], show = () => { const b = li.querySelector('button'); li.replaceChildren(thumb(shot.still + Math.floor(shot.stills / 2)), Object.assign(document.createElement('b'), {textContent: shot.say}), b); li.classList.add('full'); li.title = shot.see; };
   if (!fly) { show(); return; }
@@ -156,7 +156,7 @@ function edit(i) {
   $('others').replaceChildren(...s.others.map(o => { const b = Object.assign(document.createElement('button'), {ariaLabel: 'Take this one'}); b.append(thumb(o + Math.floor(s.stills / 2))); b.onclick = () => { s.others = [s.still, ...s.others.filter(x => x !== o)]; s.still = o; fill(i, s); aim(); edit(i); }; return b; }));
 }
 $('say').oninput = () => { if (shots[editing]) { shots[editing].say = $('say').value.toUpperCase(); fill(editing, shots[editing]); } };
-$('swap').onclick = () => { if (shots[editing] && $('see').value.trim()) say('replace', $('see').value, {number: editing, say: shots[editing].say, used: shots.filter((_, i) => i !== editing).map(s => s.still)}); };
+$('swap').onclick = () => { if (shots[editing] && $('see').value.trim()) say('replace', $('see').value, {number: editing, seconds: shots[editing].seconds, say: shots[editing].say, used: shots.filter((_, i) => i !== editing).map(s => s.still)}); };
 $('see').onkeydown = e => { if (e.key === 'Enter') $('swap').click(); };
 $('closeEdit').onclick = () => { $('edit').hidden = true; slots.forEach(li => li.classList.remove('now')); };
 let typing; $('find').oninput = () => { clearTimeout(typing); const text = $('find').value.trim(); if (!text) { found = null; aim(); return; } typing = setTimeout(() => say('find', text), 120); };
@@ -164,7 +164,7 @@ let typing; $('find').oninput = () => { clearTimeout(typing); const text = $('fi
 const theatre = new Theatre($('screen'), {near: m => socket.readyState === 1 && socket.send(m), info: text => { $('depth').textContent = text; }, ended: () => {}});
 const show = save => {
   if (!shots.length) return; $('edit').hidden = true; $('theatre').hidden = false; $('peek').hidden = true;
-  theatre.play({url: ownFile ? ownFile.url : `films/${film.id}`, step: film.step, shots, credit: film.credit ? `Pictures from “${film.title}”, ${film.credit}. Changed.` : '', save: save ? `${(shots.at(-1).say || 'trailer').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webm` : null});
+  theatre.play({url: ownFile ? ownFile.url : `films/${film.id}`, step: film.step, shots, style, credit: film.credit ? `Pictures from “${film.title}”, ${film.credit}. Changed.` : '', save: save ? `${(shots.at(-1).say || 'trailer').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webm` : null});
 };
 $('play').onclick = () => show(false); $('replay').onclick = () => show(false); $('save').onclick = () => show(true);
 const leave = () => { theatre.stop(); $('theatre').hidden = true; }; $('stop').onclick = leave;
@@ -183,11 +183,12 @@ function hear(m) {
     hint(status.problem || (status.doing ? status.doing + (status.progress > 0 && status.progress < 1 ? `, ${Math.round(status.progress * 100)}%` : '') : '')); $('cut').disabled = busy || !status.ready || !status.director; mark(); aim(); facts();
   } else if (m.kind === 'looked') { looked = m.stills; if (!places) aim(); }
   else if (m.kind === 'shows') { usable = m.usable; }
+  else if (m.kind === 'begin') { style = m.style; }
   else if (m.kind === 'titles') { titles = m; hint(m.name); }
   else if (m.kind === 'shot') {
     const i = m.shot.number; if (!shots.length) first = m.millis; shots[i] = m.shot; aim(); fill(i, m.shot, true); if (i === editing && !$('edit').hidden) edit(i);
   } else if (m.kind === 'cut') {
-    busy = false; $('cut').disabled = false; $('after').hidden = !m.shots; if (m.shots && titles && !shots.at(-1).say) { shots.at(-1).say = titles.name; fill(shots.length - 1, shots.at(-1)); } hint(m.shots ? '' : 'The director had no idea. Try it in other words.'); $('speed').textContent = `First shot after ${seconds(first)}, whole trailer after ${seconds(m.millis)}`; mark(); aim();
+    busy = false; $('cut').disabled = false; $('after').hidden = !m.shots; if (m.shots && titles && !shots.at(-1).say) { shots.at(-1).say = titles.name; fill(shots.length - 1, shots.at(-1)); } hint(m.shots ? '' : 'The director had no idea. Try it in other words.'); $('speed').textContent = `First shot after ${seconds(first)}, whole trailer after ${seconds(m.millis)}. Look and music: ${style}`; mark(); aim();
   } else if (m.kind === 'found') { if (m.text === $('find').value.trim()) { found = m.stills; aim(); } }
   else if (m.kind === 'problem') { busy = false; $('cut').disabled = false; hint(m.text); }
 }

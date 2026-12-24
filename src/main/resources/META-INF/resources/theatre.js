@@ -1,26 +1,44 @@
 // Plays a trailer: cuts between places in the film, puts titles behind the actors, and makes its own sound.
+import {music} from './music.js';
+
 const WIDE = 392, HIGH = 168, W = 1920, H = 804, END = 3.2;
 const VERTEX = `#version 300 es
 out vec2 at; void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); at = vec2(c.x, 1. - c.y); gl_Position = vec4(c * 2. - 1., 0., 1.); }`;
 const FRAGMENT = `#version 300 es
 precision highp float; in vec2 at; out vec4 colour;
-uniform sampler2D film, words, near; uniform vec4 crop; uniform float title, limit, fade, flash, time, zoom;
+uniform sampler2D film, words, near; uniform vec4 crop; uniform float title, limit, fade, flash, time, zoom, fly, sat, hard, dirt, split; uniform vec2 push; uniform vec3 low, high;
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
 void main() {
-  vec2 p = (at - .5) / zoom + .5; vec3 c = texture(film, crop.xy + p * crop.zw).rgb;
-  c = mix(c, c * c * (3. - 2. * c), .35); c *= 1. - .45 * smoothstep(.35, .95, length((at - .5) * vec2(1., .8)));
-  vec4 w = texture(words, at); float d = texture(near, p).r;
+  vec2 p = (at - .5) / zoom + .5, tp = at; float d = texture(near, p).r;
+  if (fly > 0.) { // time stands still, and the camera moves: each ray looks for the first thing that it meets, from near to far
+    vec2 o = p; float middle = max(limit, .3);
+    for (int i = 0; i <= 56; i++) {
+      float z = 1. - float(i) / 56., k = z - middle; vec2 q = (o - .5) / (1. + fly * k) + .5 - push * k; float there = texture(near, q).r;
+      if (there >= z || i == 56) { p = q; d = z; break; }
+    }
+  }
+  vec2 b = split * (at - .5); vec3 c = vec3(texture(film, crop.xy + (p + b) * crop.zw).r, texture(film, crop.xy + p * crop.zw).g, texture(film, crop.xy + (p - b) * crop.zw).b);
+  float grey = dot(c, vec3(.3, .59, .11)); c = mix(vec3(grey), c, sat); c = mix(c, c * c * (3. - 2. * c), hard); c *= mix(low, high, smoothstep(0., .75, grey)); c *= 1. - .45 * smoothstep(.35, .95, length((at - .5) * vec2(1., .8)));
+  vec4 w = texture(words, tp);
   float behind = limit < 0. ? 1. : 1. - smoothstep(limit - .012, limit + .012, d);
   c = mix(c, w.rgb, w.a * title * behind);
-  c = c * fade + flash + (grain(at * 900.) - .5) * .035; colour = vec4(c, 1.);
+  c = c * fade + flash + (grain(at * 900.) - .5) * dirt; colour = vec4(c, 1.);
 }`;
+
+// colours of each kind of film: how colourful, how hard, dark and light parts, grain, and colours that part at the edge
+const LOOKS = {
+  horror: {sat: .5, hard: .75, low: [.62, .95, 1.02], high: [.92, 1.04, .95], dirt: .085}, noir: {sat: 0, hard: 1, low: [.85, .87, .95], high: [1.12, 1.11, 1.08], dirt: .1},
+  romance: {sat: 1.08, hard: .15, low: [1.12, .95, 1.02], high: [1.1, 1, .93], dirt: .02}, comedy: {sat: 1.25, hard: .25, low: [1.08, 1.04, 1], high: [1.08, 1.06, 1], dirt: .015},
+  war: {sat: .34, hard: .9, low: [.95, 1, 1.02], high: [1.1, 1.06, .96], dirt: .08}, epic: {sat: 1.05, hard: .6, low: [.8, .95, 1.15], high: [1.14, 1.03, .88], dirt: .03},
+  space: {sat: .85, hard: .6, low: [.65, .95, 1.25], high: [1.08, 1, 1.05], dirt: .03, split: .006}, nature: {sat: 1.22, hard: .3, low: [.95, 1.02, 1], high: [1.05, 1.04, .98], dirt: .012},
+  western: {sat: .55, hard: .6, low: [1.12, .9, .7], high: [1.22, 1.03, .76], dirt: .07}, drama: {sat: .6, hard: .3, low: [.88, .96, 1.12], high: [1.02, 1.01, 1], dirt: .04}};
 
 export class Theatre {
   constructor(canvas, {near, info, ended}) {
     Object.assign(this, {canvas, ask: near, info, ended, behind: true, sound: true, run: 0, number: 0, waiting: null, times: []});
     const gl = this.gl = canvas.getContext('webgl2', {alpha: false, preserveDrawingBuffer: true}), p = gl.createProgram();
     for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
-    gl.linkProgram(p); gl.useProgram(p); this.u = Object.fromEntries(['film', 'words', 'near', 'crop', 'title', 'limit', 'fade', 'flash', 'time', 'zoom'].map(n => [n, gl.getUniformLocation(p, n)]));
+    gl.linkProgram(p); gl.useProgram(p); this.u = Object.fromEntries(['film', 'words', 'near', 'crop', 'title', 'limit', 'fade', 'flash', 'time', 'zoom', 'fly', 'push', 'sat', 'hard', 'low', 'high', 'dirt', 'split'].map(n => [n, gl.getUniformLocation(p, n)]));
     this.t = ['film', 'words', 'near', 'held'].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t; });
     gl.uniform1i(this.u.film, 0); gl.uniform1i(this.u.words, 1); gl.uniform1i(this.u.near, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.small = Object.assign(document.createElement('canvas'), {width: WIDE, height: HIGH}).getContext('2d', {willReadFrequently: true});
@@ -56,9 +74,10 @@ export class Theatre {
     }
     this.info(`Depth of each picture in ${(this.times.reduce((a, b) => a + b) / this.times.length).toFixed(0)} ms, there and back`);
   }
-  paint({title = 0, fade = 1, flash = 0, zoom = 1, crop = [0, 0, 1, 1], masked = false}) {
+  paint({title = 0, fade = 1, flash = 0, zoom = 1, crop = [0, 0, 1, 1], masked = false, fly = 0, push = [0, 0], plain = false}) {
     const gl = this.gl, u = this.u; gl.viewport(0, 0, W, H); this.t.slice(0, 3).forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-    gl.uniform4f(u.crop, ...crop); gl.uniform1f(u.title, title); gl.uniform1f(u.limit, masked ? this.limit : -1); gl.uniform1f(u.fade, fade); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, performance.now() % 1000 / 1000); gl.uniform1f(u.zoom, zoom); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform4f(u.crop, ...crop); gl.uniform1f(u.title, title); gl.uniform1f(u.limit, masked ? this.limit : -1); gl.uniform1f(u.fade, fade); gl.uniform1f(u.flash, flash); gl.uniform1f(u.time, performance.now() % 1000 / 1000); gl.uniform1f(u.zoom, zoom); gl.uniform1f(u.fly, fly); gl.uniform2f(u.push, ...push);
+    const look = plain ? {sat: 1, hard: 0, low: [1, 1, 1], high: [1, 1, 1], dirt: .03} : this.look; for (const k of ['sat', 'hard', 'dirt']) gl.uniform1f(u[k], look[k]); gl.uniform1f(u.split, look.split ?? 0); gl.uniform3f(u.low, ...look.low); gl.uniform3f(u.high, ...look.high); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   // ---- sound, made here: no recording, no licence
@@ -79,14 +98,15 @@ export class Theatre {
   }
   score(shots, begin) {
     let t = begin; const starts = shots.map(s => { const a = t; t += s.seconds; return a; }); shots.forEach((s, i) => { if (s.say || i > 5) this.boom(starts[i] + (s.say ? .3 : 0), i === shots.length - 1 ? 1 : s.say ? .75 : .45); });
-    const last = starts.at(-1); if (shots.length > 4) this.rise(Math.max(begin, last - 5), last); this.boom(t, 1); return t;
+    const last = starts.at(-1); if (shots.length > 4) this.rise(Math.max(begin, last - 4), last - .25); this.boom(t, 1); this.made.push(...music(this.audio, this.out, this.style, starts, t)); return t;
   }
 
   async seek(v, url, time) {
     const full = new URL(url, location.href).href; if (v.src !== full) { v.src = full; await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('The film cannot be played')); }); }
     v.pause(); if (Math.abs(v.currentTime - time) < .001 && v.readyState >= 2) return; await new Promise(ok => { v.onseeked = ok; v.currentTime = time; });
   }
-  async play({url, step, shots, credit, save}) {
+  async play({url, step, shots, style, credit, save}) {
+    this.style = style in LOOKS ? style : 'drama'; this.look = LOOKS[this.style];
     this.stop(); const run = ++this.run, on = () => this.run === run; this.open(); this.made?.forEach(n => { try { n.stop(); } catch { /* it had ended */ } }); this.made = []; this.info(''); this.flat = false;
     shots = shots.filter(Boolean); const time = s => s.still * step + .06;
     try { await Promise.all([this.seek(this.videos[0], url, time(shots[0])), shots[1] && this.seek(this.videos[1], url, time(shots[1]))]); } catch (e) { this.info(e.message); return; }
@@ -97,18 +117,21 @@ export class Theatre {
     for (let i = 0; i < shots.length && on(); i++) {
       const shot = shots[i], v = this.videos[i % 2], g = this.voice[i % 2].gain, end = start + shot.seconds, last = i === shots.length - 1; await ready[i % 2]; const crop = this.crop(v); this.write(shot.say, last); this.held = false; this.limit = -1; this.waiting = null;
       await v.play().catch(() => {}); g.cancelScheduledValues(0); g.setTargetAtTime(.5, now(), .04); g.setTargetAtTime(0, end - .12, .05);
+      let stopped = 0;
       await new Promise(done => { const tick = () => {
         if (!on()) { done(); return; } const t = now() - start, left = end - now(); if (left <= 0) { done(); return; }
         const masked = this.behind && !this.flat && Boolean(shot.say);
-        if (masked) { if (!this.waiting) this.send(v, crop); else if (performance.now() - this.waiting.asked > 400) this.waiting = null; } 
+        if (masked) { if (!this.waiting && !stopped) this.send(v, crop); else if (this.waiting && performance.now() - this.waiting.asked > 400) this.waiting = null; } 
         const fits = masked && this.held; if (!fits) this.upload(0, v);
+        const still = last && fits && t > shot.seconds * .3; if (still && !stopped) { stopped = now(); v.pause(); this.waiting = {number: -1, asked: Infinity}; this.boom(now(), .5); }
+        const f = stopped ? now() - stopped : 0, ease = f ? 1 - Math.exp(-f * 1.1) : 0;
         const slow = i < 7, title = shot.say ? Math.min(1, Math.max(0, (t - .3) / .25)) * Math.min(1, last ? 1 : Math.max(0, left / .25)) : 0;
-        if (t >= 0) this.paint({crop: crop, title: masked && !fits ? 0 : title, masked: fits, fade: slow || last ? Math.min(1, t / .22, last ? 1 : left / .16) : 1, flash: !slow && !last ? Math.max(0, .4 - t * 3.2) : 0, zoom: 1 + .035 * t / shot.seconds});
+        if (t >= 0) this.paint({crop: crop, title: masked && !fits ? 0 : title, masked: fits, fade: slow || last ? Math.min(1, t / .22, last ? 1 : left / .16) : 1, flash: !slow && !last ? Math.max(0, .4 - t * 3.2) : 0, zoom: 1 + .035 * (stopped ? stopped - start : t) / shot.seconds + .09 * ease, fly: stopped ? .001 + .34 * ease : 0, push: [.11 * Math.sin(f * 1.25), .022 * Math.sin(f * .8)]});
         requestAnimationFrame(tick); }; tick(); });
       v.pause(); if (shots[i + 2] && on()) ready[i % 2] = this.seek(v, url, time(shots[i + 2])).catch(() => {}); start = end;
     }
     if (!on()) return; this.card(shots.at(-1)?.say || 'THE END', credit); const until = now() + END;
-    await new Promise(done => { const tick = () => { const left = until - now(); if (!on() || left <= 0) { done(); return; } this.upload(0, this.words.canvas); this.paint({fade: Math.min(1, (END - left) / .3, left / .4)}); requestAnimationFrame(tick); }; tick(); });
+    await new Promise(done => { const tick = () => { const left = until - now(); if (!on() || left <= 0) { done(); return; } this.upload(0, this.words.canvas); this.paint({plain: true, fade: Math.min(1, (END - left) / .3, left / .4)}); requestAnimationFrame(tick); }; tick(); });
     if (on()) { if (this.recorder?.state === 'recording') this.recorder.stop(); this.ended(); }
   }
   send(v, crop) {

@@ -64,6 +64,7 @@ public class Studio {
     private Eye eye;
     private Galaxy galaxy;
     private float[] things;
+    private float[] kinds; // of films, for the style
     private float[] useless;
     private float[] numbers = new float[0];
     private int looked;
@@ -113,6 +114,7 @@ public class Studio {
         status = new Status(false, false, "", "Looking at the film", 0, device, galaxy.way().words, "", 0, 0);
         useless = eye.read(USELESS);
         things = eye.read(THINGS.stream().map(thing -> "a film still of " + thing).toList());
+        kinds = eye.read(Style.sentences());
         look(Film.SPRITE_FRIGHT);
         eye.near(new byte[3 * Eye.WIDE * Eye.HIGH]);
         LOG.infof("the GPU has looked at a film after %d ms: %s, products by %s", Start.millis(), device, galaxy.way().words);
@@ -314,8 +316,9 @@ public class Studio {
         var titles = new Cut.Titles[] {new Cut.Titles("", List.of())};
         float[] mood = ask(() -> eye.read("a film still from " + wish));
         String told = ask(() -> some(mood));
-        page.text(message("begin", Map.of("wish", wish, "things", told)));
-        for (int attempt = 0; attempt < 3 && used.size() < Cut.RHYTHM.length; attempt++) { // now and then the model stops in the middle
+        Style style = ask(() -> Style.of(mood, kinds));
+        page.text(message("begin", Map.of("wish", wish, "things", told, "style", style.name().toLowerCase(java.util.Locale.ROOT))));
+        for (int attempt = 0; attempt < 3 && used.size() < Cut.SHOTS; attempt++) { // now and then the model stops in the middle
             if (attempt > 0) {
                 LOG.infof("the model stopped after %d shots; asking again", used.size());
             }
@@ -325,18 +328,18 @@ public class Studio {
                 line.append(piece);
                 int end;
                 while ((end = line.indexOf("}")) >= 0) {
-                    take(line.substring(0, end + 1), titles, mood, used, page, start);
+                    take(line.substring(0, end + 1), titles, mood, style, used, page, start);
                     line.delete(0, end + 1);
                 }
             });
         }
         page.text(message("cut", Map.of("shots", used.size(), "millis", (System.nanoTime() - start) / 1e6)));
-        if (used.size() < Cut.RHYTHM.length) {
+        if (used.size() < Cut.SHOTS) {
             LOG.warnf("only %d shots for \"%s\": %s", used.size(), wish, written);
         }
     }
 
-    private void take(String line, Cut.Titles[] titles, float[] mood, List<Integer> used, Page page, long start) {
+    private void take(String line, Cut.Titles[] titles, float[] mood, Style style, List<Integer> used, Page page, long start) {
         Cut.Titles words = Cut.titles(line);
         if (words != null && !titles[0].titles().isEmpty()) {
             return; // from an earlier attempt
@@ -347,8 +350,8 @@ public class Studio {
             return;
         }
         String see = Cut.see(line);
-        if (!see.isEmpty() && used.size() < Cut.RHYTHM.length) {
-            Cut.Shot shot = choose(used.size(), new Cut.Wish(see, titles[0].at(used.size())), mood, used);
+        if (!see.isEmpty() && used.size() < Cut.SHOTS) {
+            Cut.Shot shot = choose(used.size(), new Cut.Wish(see, titles[0].at(used.size())), mood, used, style.rhythm[used.size()]);
             if (shot != null) {
                 used.add(shot.still());
                 page.text(message("shot", Map.of("shot", shot, "millis", (System.nanoTime() - start) / 1e6)));
@@ -358,19 +361,19 @@ public class Studio {
 
     // tag::choose[]
     /** Every still of the film is measured twice: does it show what the director wants, and does it feel like the wish? */
-    private Cut.Shot choose(int number, Cut.Wish wish, float[] mood, List<Integer> used) {
+    private Cut.Shot choose(int number, Cut.Wish wish, float[] mood, List<Integer> used, double seconds) {
         return ask(() -> {
             float[] both = Arrays.copyOf(eye.read("a film still of " + wish.see()), 2 * Alike.NUMBERS);
             System.arraycopy(mood, 0, both, Alike.NUMBERS, Alike.NUMBERS);
             float[][] fits = galaxy.search(both);
-            return Cut.shot(number, wish, fits[0], fits[1], usable, galaxy::alike, used, step);
+            return Cut.shot(number, wish, fits[0], fits[1], usable, galaxy::alike, used, seconds, step);
         });
     }
     // end::choose[]
 
     /** Another shot for one place in the trailer, in the words of the visitor. */
-    void replace(int number, String see, String say, List<Integer> used, Page page) {
-        var shot = choose(number, new Cut.Wish(see, say), ask(() -> eye.read("a film still of " + see)), used);
+    void replace(int number, String see, String say, List<Integer> used, double seconds, Page page) {
+        var shot = choose(number, new Cut.Wish(see, say), ask(() -> eye.read("a film still of " + see)), used, seconds);
         if (shot != null) {
             page.text(message("shot", Map.of("shot", shot, "millis", 0)));
         }

@@ -22,7 +22,7 @@ final class Cut {
 
         /** Every second shot has a title, and the last one has the name. */
         String at(int shot) {
-            return shot == RHYTHM.length - 1 ? name : shot % 2 == 0 && shot / 2 < titles.size() ? titles.get(shot / 2) : "";
+            return shot == SHOTS - 1 ? name : shot % 2 == 0 && shot / 2 < titles.size() ? titles.get(shot / 2) : "";
         }
     }
 
@@ -35,8 +35,7 @@ final class Cut {
         float alike(int a, int b);
     }
 
-    /** The rhythm of every trailer: slow, then faster and faster, then the name. Seconds. */
-    static final double[] RHYTHM = {3.4, 2.4, 3.0, 2.0, 2.6, 1.6, 2.4, 1.1, 1.1, 3.6};
+    static final int SHOTS = 10;
     static final int OTHERS = 6;
     private static final double SAME_SHOT = 0.80; // neighbours that are less alike have a cut between them
     private static final double MOOD = 0.5; // how much the feeling of a still counts, next to what it shows
@@ -97,8 +96,7 @@ final class Cut {
      * The still that fits the wish best, among those that can carry a shot: not black, not the credits, no cut in the middle, not
      * used, and not too much like what is used. The end of the film counts less: no spoilers.
      */
-    static Shot shot(int number, Wish wish, float[] shows, float[] feels, boolean[] usable, Likeness film, List<Integer> used, double step) {
-        double seconds = RHYTHM[Math.min(number, RHYTHM.length - 1)];
+    static Shot shot(int number, Wish wish, float[] shows, float[] feels, boolean[] usable, Likeness film, List<Integer> used, double seconds, double step) {
         int stills = Math.max(1, (int) Math.round(seconds / step));
         int count = shows.length;
         double[] fits = standard(shows, usable);

@@ -77,7 +77,7 @@ public class StudioSocket {
                 case "replace" -> {
                     var used = new ArrayList<Integer>();
                     question.path("used").forEach(still -> used.add(still.asInt()));
-                    studio.replace(question.path("number").asInt(), words, question.path("say").asText(""), used, page);
+                    studio.replace(question.path("number").asInt(), words, question.path("say").asText(""), used, Math.clamp(question.path("seconds").asDouble(2.4), 0.5, 6), page);
                 }
                 default -> { }
             }

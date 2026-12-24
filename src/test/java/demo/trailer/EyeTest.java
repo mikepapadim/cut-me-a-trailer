@@ -46,6 +46,22 @@ class EyeTest {
     }
 
     @Test
+    void knowsTheStyleOfAWish() {
+        float[] kinds = eye.read(Style.sentences());
+        var wishes = java.util.Map.ofEntries(java.util.Map.entry("a western", Style.WESTERN), java.util.Map.entry("a scary film about a haunted house", Style.HORROR),
+                java.util.Map.entry("a romantic comedy", Style.ROMANCE), java.util.Map.entry("a film noir", Style.NOIR), java.util.Map.entry("a war film", Style.WAR),
+                java.util.Map.entry("a cooking show", Style.COMEDY), java.util.Map.entry("an alien invasion", Style.SPACE), java.util.Map.entry("a wildlife documentary", Style.NATURE),
+                java.util.Map.entry("a wizard and a dragon", Style.EPIC), java.util.Map.entry("a film about losing a friend", Style.DRAMA));
+        int right = 0;
+        for (var wish : wishes.entrySet()) {
+            Style style = Style.of(eye.read("a film still from " + wish.getKey()), kinds);
+            System.out.println(wish.getKey() + ": " + style);
+            right += style == wish.getValue() ? 1 : 0;
+        }
+        assertTrue(right >= 8, right + " of 10");
+    }
+
+    @Test
     void seesWhatIsInAFilm() throws Exception {
         byte[][] sheet = Film.SPRITE_FRIGHT.sheet(5);
         var together = new byte[Eye.TOGETHER * 3 * Eye.SIDE * Eye.SIDE];

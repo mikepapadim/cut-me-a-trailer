@@ -23,7 +23,7 @@ class CutTest {
         assertEquals(List.of("HE BROKE IT", "HIGH NOON"), titles.titles());
         assertEquals("HIGH NOON", titles.at(2));
         assertEquals("", titles.at(1));
-        assertEquals("DUST AND DEBT", titles.at(Cut.RHYTHM.length - 1));
+        assertEquals("DUST AND DEBT", titles.at(Cut.SHOTS - 1));
         assertEquals("a dog", Cut.see("\n{\"see\":\"a dog\"}"));
     }
 
@@ -43,11 +43,11 @@ class CutTest {
         Arrays.fill(fits, 100, 110, 5); // the best, but these are credits
         Arrays.fill(usable, 100, 110, false);
         Arrays.fill(fits, 200, 210, 3);
-        var shot = Cut.shot(0, WISH, fits, new float[400], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, List.of(), 0.5);
+        var shot = Cut.shot(0, WISH, fits, new float[400], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, List.of(), 3.4, 0.5);
         assertTrue(shot.still() >= 198 && shot.still() <= 205, "still " + shot.still());
         assertEquals(7, shot.stills());
         assertEquals("GOOD BOY", shot.say());
-        var next = Cut.shot(1, WISH, fits, new float[400], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, List.of(shot.still()), 0.5);
+        var next = Cut.shot(1, WISH, fits, new float[400], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, List.of(shot.still()), 2.4, 0.5);
         assertTrue(Math.abs(next.still() - shot.still()) >= 6, "shots " + shot.still() + " and " + next.still());
     }
 
@@ -56,8 +56,8 @@ class CutTest {
         var usable = new boolean[50]; // 25 seconds
         Arrays.fill(usable, true);
         var used = new ArrayList<Integer>();
-        for (int i = 0; i < Cut.RHYTHM.length; i++) {
-            var shot = Cut.shot(i, WISH, new float[50], new float[50], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, used, 0.5);
+        for (int i = 0; i < Cut.SHOTS; i++) {
+            var shot = Cut.shot(i, WISH, new float[50], new float[50], usable, NOTHING_ALIKE_BUT_NEIGHBOURS, used, Style.HORROR.rhythm[i], 0.5);
             assertNotNull(shot, "shot " + i);
             assertTrue(shot.still() + shot.stills() <= 50);
             used.add(shot.still());

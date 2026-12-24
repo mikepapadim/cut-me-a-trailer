@@ -27,6 +27,7 @@
 //SOURCES src/main/java/demo/trailer/Studio.java
 //SOURCES src/main/java/demo/trailer/StudioApi.java
 //SOURCES src/main/java/demo/trailer/StudioSocket.java
+//SOURCES src/main/java/demo/trailer/Style.java
 //SOURCES src/main/java/demo/trailer/Tools.java
 //SOURCES src/main/java/demo/trailer/Words.java
 //FILES META-INF/resources/app.js=src/main/resources/META-INF/resources/app.js
@@ -63,6 +64,7 @@
 //FILES META-INF/resources/stills/sprite-fright/12.jpg=src/main/resources/META-INF/resources/stills/sprite-fright/12.jpg
 //FILES META-INF/resources/stills/sprite-fright/13.jpg=src/main/resources/META-INF/resources/stills/sprite-fright/13.jpg
 //FILES META-INF/resources/style.css=src/main/resources/META-INF/resources/style.css
+//FILES META-INF/resources/music.js=src/main/resources/META-INF/resources/music.js
 //FILES META-INF/resources/theatre.js=src/main/resources/META-INF/resources/theatre.js
 //FILES application.properties=src/main/resources/application.properties
 //FILES code/Alike.java=src/main/java/demo/trailer/Alike.java
