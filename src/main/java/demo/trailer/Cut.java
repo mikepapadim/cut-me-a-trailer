@@ -30,6 +30,11 @@ final class Cut {
     record Shot(int number, String see, String say, int still, int stills, double seconds, double fit, List<Integer> others) {
     }
 
+    /** How alike two stills are; 1 is the same. */
+    interface Likeness {
+        float alike(int a, int b);
+    }
+
     /** The rhythm of every trailer: slow, then faster and faster, then the name. Seconds. */
     static final double[] RHYTHM = {3.4, 2.4, 3.0, 2.0, 2.6, 1.6, 2.4, 1.1, 1.1, 3.6};
     static final int OTHERS = 6;
@@ -92,39 +97,16 @@ final class Cut {
      * The still that fits the wish best, among those that can carry a shot: not black, not the credits, no cut in the middle, not
      * used, and not too much like what is used. The end of the film counts less: no spoilers.
      */
-    static Shot shot(int number, Wish wish, float[] shows, float[] feels, boolean[] usable, Galaxy film, List<Integer> used, double step) {
+    static Shot shot(int number, Wish wish, float[] shows, float[] feels, boolean[] usable, Likeness film, List<Integer> used, double step) {
         double seconds = RHYTHM[Math.min(number, RHYTHM.length - 1)];
         int stills = Math.max(1, (int) Math.round(seconds / step));
         int count = shows.length;
         double[] fits = standard(shows, usable);
         double[] moods = standard(feels, usable);
         var points = new double[count];
-        for (int i = 0; i < count; i++) {
-            points[i] = Double.NEGATIVE_INFINITY;
-            if (i + stills > count) {
-                continue;
-            }
-            double fit = 0;
-            boolean good = true;
-            int cuts = 0;
-            for (int j = i; j < i + stills && good; j++) {
-                good = usable[j];
-                fit += fits[j] + MOOD * moods[j];
-                cuts += j > i && film.alike(j - 1, j) < SAME_SHOT ? 1 : 0;
-            }
-            if (!good) {
-                continue;
-            }
-            double repeats = 0;
-            for (int other : used) {
-                if (Math.abs(other - i) < APART + stills) {
-                    good = false;
-                    break;
-                }
-                repeats = Math.max(repeats, film.alike(i, other) - 0.75);
-            }
-            if (good) {
-                points[i] = fit / stills - 0.9 * cuts - 6 * repeats - (i > 0.8 * count ? 0.5 : 0);
+        for (int apart : new int[] {APART + stills, stills, 0}) { // a short video has no room for ten shots that are far apart
+            if (points(points, stills, fits, moods, usable, film, used, apart)) {
+                break;
             }
         }
         var best = new ArrayList<Integer>();
@@ -153,6 +135,42 @@ final class Cut {
         }
         int chosen = still;
         return new Shot(number, wish.see(), wish.say(), still, stills, seconds, fits[still], best.stream().filter(i -> i != chosen).toList());
+    }
+
+    /** What each still is worth as the beginning of a shot. @return whether there is one at all */
+    private static boolean points(double[] points, int stills, double[] fits, double[] moods, boolean[] usable, Likeness film, List<Integer> used, int apart) {
+        boolean some = false;
+        int count = points.length;
+        for (int i = 0; i < count; i++) {
+            points[i] = Double.NEGATIVE_INFINITY;
+            if (i + stills > count) {
+                continue;
+            }
+            double fit = 0;
+            boolean good = true;
+            int cuts = 0;
+            for (int j = i; j < i + stills && good; j++) {
+                good = usable[j];
+                fit += fits[j] + MOOD * moods[j];
+                cuts += j > i && film.alike(j - 1, j) < SAME_SHOT ? 1 : 0;
+            }
+            if (!good) {
+                continue;
+            }
+            double repeats = 0;
+            for (int other : used) {
+                if (Math.abs(other - i) < apart) {
+                    good = false;
+                    break;
+                }
+                repeats = Math.max(repeats, film.alike(i, other) - 0.75);
+            }
+            if (good) {
+                some = true;
+                points[i] = fit / stills - 0.9 * cuts - 6 * repeats - (i > 0.8 * count ? 0.5 : 0);
+            }
+        }
+        return some;
     }
     // end::cut[]
 

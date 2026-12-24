@@ -347,7 +347,7 @@ public class Studio {
             float[] both = Arrays.copyOf(eye.read("a film still of " + wish.see()), 2 * Alike.NUMBERS);
             System.arraycopy(mood, 0, both, Alike.NUMBERS, Alike.NUMBERS);
             float[][] fits = galaxy.search(both);
-            return Cut.shot(number, wish, fits[0], fits[1], usable, galaxy, used, step);
+            return Cut.shot(number, wish, fits[0], fits[1], usable, galaxy::alike, used, step);
         });
     }
     // end::choose[]

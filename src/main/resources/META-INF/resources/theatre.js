@@ -10,8 +10,8 @@ void main() {
   vec2 p = (at - .5) / zoom + .5; vec3 c = texture(film, crop.xy + p * crop.zw).rgb;
   c = mix(c, c * c * (3. - 2. * c), .35); c *= 1. - .45 * smoothstep(.35, .95, length((at - .5) * vec2(1., .8)));
   vec4 w = texture(words, at); float d = texture(near, p).r;
-  float behind = limit < 0. ? 1. : 1. - smoothstep(limit - .035, limit + .035, d);
-  c = mix(c * (1. - .25 * title * w.a), w.rgb, w.a * title * behind);
+  float behind = limit < 0. ? 1. : 1. - smoothstep(limit - .012, limit + .012, d);
+  c = mix(c, w.rgb, w.a * title * behind);
   c = c * fade + flash + (grain(at * 900.) - .5) * .035; colour = vec4(c, 1.);
 }`;
 
@@ -38,8 +38,9 @@ export class Theatre {
     const parts = text.split(/\s+/); let lines = [text]; if (text.length > 13 && parts.length > 1) { let best = 1e9; for (let i = 1; i < parts.length; i++) { const a = parts.slice(0, i).join(' '), b = parts.slice(i).join(' '); if (Math.max(a.length, b.length) < best) { best = Math.max(a.length, b.length); lines = [a, b]; } } }
     let size = last ? 330 : 270; const font = s => `900 ${s}px "Arial Narrow", "Liberation Sans Narrow", Impact, "Ubuntu Condensed", sans-serif`; c.font = font(size); const widest = Math.max(...lines.map(l => c.measureText(l).width)); size = Math.floor(Math.min(size, size * W * .9 / widest, H * .74 / lines.length / .95)); c.font = font(size);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = last ? '#ff5a36' : '#fff4e6'; lines.forEach((l, i) => c.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * .95));
-    this.upload(1, c.canvas);
+    const shade = () => { c.globalCompositeOperation = 'destination-over'; c.shadowColor = '#000'; c.shadowBlur = 60; c.fillStyle = '#000a'; lines.forEach((l, i) => c.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * .95)); c.shadowBlur = 0; c.shadowColor = 'transparent'; c.globalCompositeOperation = 'source-over'; };
     const a = c.getImageData(0, 0, W, H).data; this.box = []; for (let y = 0; y < HIGH; y++) for (let x = 0; x < WIDE; x++) if (a[(Math.floor((y + .5) * H / HIGH) * W + Math.floor((x + .5) * W / WIDE)) * 4 + 3] > 100) this.box.push(y * WIDE + x);
+    shade(); this.upload(1, c.canvas);
   }
   /** The depth of a picture is back. It is shown together with the picture that it belongs to. */
   depth(number, near) {
@@ -47,9 +48,9 @@ export class Theatre {
     const gl = this.gl, took = performance.now() - this.waiting.asked; this.waiting = null; this.times.push(took); if (this.times.length > 30) this.times.shift();
     [this.t[0], this.t[3]] = [this.t[3], this.t[0]]; this.held = true;
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.t[2]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, WIDE, HIGH, 0, gl.RED, gl.UNSIGNED_BYTE, near);
-    if (this.box?.length) { // the title stands where at most a third of it is hidden
-      const all = this.box.map(i => near[i]).sort((a, b) => a - b), q = p => all[Math.floor(p * (all.length - 1))]; let gap = 0, best = q(.8);
-      for (let p = .66; p < .96; p += .02) { const g = q(Math.min(1, p + .04)) - q(p); if (g > gap) { gap = g; best = (q(p) + q(Math.min(1, p + .04))) / 2; } }
+    if (this.box?.length) { // the title stands where at most a fifth of it is hidden
+      const all = this.box.map(i => near[i]).sort((a, b) => a - b), q = p => all[Math.floor(p * (all.length - 1))]; let gap = 0, best = q(.9);
+      for (let p = .8; p < .96; p += .02) { const g = q(Math.min(1, p + .04)) - q(p); if (g > gap) { gap = g; best = (q(p) + q(Math.min(1, p + .04))) / 2; } }
       const limit = best / 255; this.limit = this.limit < 0 ? limit : this.limit + (limit - this.limit) * .15;
     }
     this.info(`Depth of each picture in ${(this.times.reduce((a, b) => a + b) / this.times.length).toFixed(0)} ms, there and back`);

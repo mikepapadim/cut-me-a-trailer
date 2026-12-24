@@ -139,14 +139,17 @@ function fill(i, shot, fly) {
   const from = where(shot.still), to = li.getBoundingClientRect(), c = thumb(shot.still); c.className = 'fly'; const put = (x, y, w, h) => Object.assign(c.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'});
   put(from.x - from.w, from.y - from.h, from.w * 2, from.h * 2); document.body.append(c); c.getBoundingClientRect(); put(to.x, to.y, to.width, to.height); setTimeout(() => { c.remove(); show(); }, 560);
 }
+const REMARK = /^(more|less|but|with|without|no|not|even|much|make it (more|less|\w+er\b)|\w+er$)/i; // "funnier" is about the trailer that is there
 function start(text) {
   if (!text || busy || !status.ready || !status.director) return;
+  text = shots.length && REMARK.test(text) ? `${wish.slice(0, 70)}, but ${text.replace(/^(but|make it) /i, '').toLowerCase()}` : text;
   wish = text; $('wish').value = text; found = null; $('find').value = ''; busy = true; own = null; shots = []; titles = null; $('edit').hidden = true; $('after').hidden = true; $('cut').disabled = true;
   slots.forEach(li => { li.classList.remove('full', 'now'); li.replaceChildren(li.querySelector('button')); li.title = ''; }); hint('The director is writing'); aim(); say('direct', text);
 }
 $('ask').onsubmit = e => { e.preventDefault(); start($('wish').value.trim() || $('wish').placeholder); };
 $('moods').append(...MOODS.map(m => Object.assign(document.createElement('button'), {textContent: m.replace(/^an? /, ''), onclick: () => start(m)})));
 $('again').onclick = () => start(wish);
+for (const b of document.querySelectorAll('.remark')) b.onclick = () => start(b.textContent);
 function edit(i) {
   if (!shots[i] || busy) return;
   editing = i; const s = shots[i]; slots.forEach((li, j) => li.classList.toggle('now', i === j)); $('edit').hidden = false; $('say').value = s.say; $('see').value = s.see;
@@ -184,12 +187,12 @@ function hear(m) {
   else if (m.kind === 'shot') {
     const i = m.shot.number; if (!shots.length) first = m.millis; shots[i] = m.shot; aim(); fill(i, m.shot, true); if (i === editing && !$('edit').hidden) edit(i);
   } else if (m.kind === 'cut') {
-    busy = false; $('cut').disabled = false; $('after').hidden = !m.shots; hint(m.shots ? '' : 'The director had no idea. Try it in other words.'); $('speed').textContent = `First shot after ${seconds(first)}, whole trailer after ${seconds(m.millis)}`; mark(); aim();
+    busy = false; $('cut').disabled = false; $('after').hidden = !m.shots; if (m.shots && titles && !shots.at(-1).say) { shots.at(-1).say = titles.name; fill(shots.length - 1, shots.at(-1)); } hint(m.shots ? '' : 'The director had no idea. Try it in other words.'); $('speed').textContent = `First shot after ${seconds(first)}, whole trailer after ${seconds(m.millis)}`; mark(); aim();
   } else if (m.kind === 'found') { if (m.text === $('find').value.trim()) { found = m.stills; aim(); } }
   else if (m.kind === 'problem') { busy = false; $('cut').disabled = false; hint(m.text); }
 }
 let server = null;
-function facts() { if (server) $('server').innerHTML = `Quarkus ${server.version ?? ''} on Java ${server.java}, up in ${(server.startMillis / 1000).toFixed(2)} s${server.aotCache ? ' with a Leyden AOT cache' : ''}. jitNN has looked at ${looked.toLocaleString('en')} stills${status.lookMillis ? `, ${status.lookMillis.toFixed(1)} ms each` : ''}, jitLLM directs, TornadoVM moves the map${status.way ? `, with ${status.way}` : ''}. All on this ${status.device || 'computer'}. ${film?.credit ? `Film: “${film.title}” ${film.credit}` : ''}`; }
+function facts() { if (server) $('server').innerHTML = `Quarkus ${server.version ?? ''} on Java ${server.java}, up in ${(server.startMillis / 1000).toFixed(2)} s${server.aotCache ? ' with a Leyden AOT cache' : ''}. jitNN has looked at ${(status.ready ? status.stills : looked).toLocaleString('en')} stills${status.lookMillis ? `, ${status.lookMillis.toFixed(1)} ms each` : ''}, jitLLM directs, TornadoVM moves the map${status.way ? `, with ${status.way}` : ''}. All on this ${status.device || 'computer'}. ${film?.credit ? `Film: “${film.title}” ${film.credit}` : ''}`; }
 function connect() {
   socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/studio`); socket.binaryType = 'arraybuffer';
   socket.onmessage = e => { if (typeof e.data === 'string') { hear(JSON.parse(e.data)); return; } const kind = new DataView(e.data).getInt32(0, true); if (kind === 1) { places = new Float32Array(e.data, 4); aim(); } else theatre.depth(new DataView(e.data).getInt32(4, true), new Uint8Array(e.data, 8)); };
