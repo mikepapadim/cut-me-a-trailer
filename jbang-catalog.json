@@ -1,0 +1,10 @@
+{
+  "catalogs": {},
+  "aliases": {
+    "trailer": {
+      "script-ref": "Demo.java",
+      "description": "Cut Me a Trailer: name a mood, and a film becomes a trailer, in Java on the GPU"
+    }
+  },
+  "templates": {}
+}
