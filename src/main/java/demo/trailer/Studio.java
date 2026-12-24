@@ -39,6 +39,7 @@ public class Studio {
 
     private static final Logger LOG = Logger.getLogger("Trailer");
     private static final int SETTLED = 700; // steps of the map
+    private static final int THINGS_TOLD = 9;
     /** What the networks look for, to tell the director what is in a film. */
     private static final List<String> THINGS = List.of("a girl", "a boy", "a woman", "a man", "an old man", "a group of friends", "a crowd", "a baby", "a warrior", "a soldier", "a robot", "a monster",
             "a dragon", "a small dragon", "a dog", "a cat", "a bird", "a horse", "a llama", "an insect", "a fish", "mushrooms", "a mushroom creature", "an elf", "a skeleton", "a ghost", "a scared face",
@@ -72,6 +73,7 @@ public class Studio {
     // the film that is ready for a trailer
     private volatile boolean[] usable = new boolean[0];
     private volatile String shows = "";
+    private volatile int[] seen = new int[0]; // which things are in the film, the most frequent first
     private volatile float[] places = new float[0];
 
     void start(@Observes StartupEvent event) {
@@ -260,8 +262,9 @@ public class Studio {
             }
         }
         usable = good;
-        shows = IntStream.range(0, votes.length).boxed().filter(i -> votes[i] > 1).sorted(Collections.reverseOrder(java.util.Comparator.comparingInt(i -> votes[i]))).limit(16)
-                .map(THINGS::get).collect(Collectors.joining(", "));
+        seen = IntStream.range(0, votes.length).filter(i -> votes[i] > 1 && sure(found[i])).boxed().sorted(Collections.reverseOrder(java.util.Comparator.comparingInt(i -> votes[i]))).limit(24)
+                .mapToInt(i -> i).toArray();
+        shows = Arrays.stream(seen).mapToObj(THINGS::get).collect(Collectors.joining(", "));
         mapped = true;
         Status s = status;
         status = new Status(true, s.director, "", s.director ? "" : "Waking the director", 1, s.device, s.way, s.film, expected, millis);
@@ -270,7 +273,26 @@ public class Studio {
         send("shows", Map.of("things", shows, "usable", good));
     }
 
+    /** Whether the stills that fit a thing best fit it well. */
+    private static boolean sure(float[] fits) {
+        float[] sorted = fits.clone();
+        Arrays.sort(sorted);
+        return sorted.length < 5 || sorted[sorted.length - 5] > 0.27f;
+    }
+
     // ---- trailers
+
+    /** Some of the things in the film, by chance, but rather those that go with the wish. In another order each time: the model likes to follow a list. */
+    private String some(float[] mood) {
+        var chance = new java.util.SplittableRandom();
+        return Arrays.stream(seen).boxed().sorted(java.util.Comparator.comparingDouble((Integer thing) -> {
+            double like = 0;
+            for (int i = 0; i < Alike.NUMBERS; i++) {
+                like += mood[i] * things[thing * Alike.NUMBERS + i];
+            }
+            return -(14 * like + chance.nextDouble());
+        })).limit(THINGS_TOLD).sorted(java.util.Comparator.comparingInt(thing -> chance.nextInt())).map(THINGS::get).collect(Collectors.joining(", "));
+    }
 
     /** From a wish to a trailer. Each shot goes to the page as soon as its line is written. Runs on the thread of the request. */
     void direct(String wish, Page page) {
@@ -283,13 +305,15 @@ public class Studio {
         var line = new StringBuilder();
         var written = new StringBuilder();
         var titles = new Cut.Titles[] {new Cut.Titles("", List.of())};
-        page.text(message("begin", Map.of("wish", wish, "things", shows)));
-        director.direct(shows, wish).subscribe().asStream().forEach(piece -> {
+        float[] mood = ask(() -> eye.read("a film still from " + wish));
+        String told = ask(() -> some(mood));
+        page.text(message("begin", Map.of("wish", wish, "things", told)));
+        director.direct(told, wish).subscribe().asStream().forEach(piece -> {
             written.append(piece);
             line.append(piece);
             int end;
             while ((end = line.indexOf("}")) >= 0) {
-                take(line.substring(0, end + 1), titles, used, page, start);
+                take(line.substring(0, end + 1), titles, mood, used, page, start);
                 line.delete(0, end + 1);
             }
         });
@@ -299,7 +323,7 @@ public class Studio {
         }
     }
 
-    private void take(String line, Cut.Titles[] titles, List<Integer> used, Page page, long start) {
+    private void take(String line, Cut.Titles[] titles, float[] mood, List<Integer> used, Page page, long start) {
         Cut.Titles words = Cut.titles(line);
         if (words != null) {
             titles[0] = words;
@@ -308,7 +332,7 @@ public class Studio {
         }
         String see = Cut.see(line);
         if (!see.isEmpty() && used.size() < Cut.RHYTHM.length) {
-            Cut.Shot shot = choose(used.size(), new Cut.Wish(see, titles[0].at(used.size())), used);
+            Cut.Shot shot = choose(used.size(), new Cut.Wish(see, titles[0].at(used.size())), mood, used);
             if (shot != null) {
                 used.add(shot.still());
                 page.text(message("shot", Map.of("shot", shot, "millis", (System.nanoTime() - start) / 1e6)));
@@ -316,13 +340,21 @@ public class Studio {
         }
     }
 
-    private Cut.Shot choose(int number, Cut.Wish wish, List<Integer> used) {
-        return ask(() -> Cut.shot(number, wish, galaxy.search(eye.read("a film still of " + wish.see()))[0], usable, galaxy, used, step));
+    // tag::choose[]
+    /** Every still of the film is measured twice: does it show what the director wants, and does it feel like the wish? */
+    private Cut.Shot choose(int number, Cut.Wish wish, float[] mood, List<Integer> used) {
+        return ask(() -> {
+            float[] both = Arrays.copyOf(eye.read("a film still of " + wish.see()), 2 * Alike.NUMBERS);
+            System.arraycopy(mood, 0, both, Alike.NUMBERS, Alike.NUMBERS);
+            float[][] fits = galaxy.search(both);
+            return Cut.shot(number, wish, fits[0], fits[1], usable, galaxy, used, step);
+        });
     }
+    // end::choose[]
 
     /** Another shot for one place in the trailer, in the words of the visitor. */
     void replace(int number, String see, String say, List<Integer> used, Page page) {
-        var shot = choose(number, new Cut.Wish(see, say), used);
+        var shot = choose(number, new Cut.Wish(see, say), ask(() -> eye.read("a film still of " + see)), used);
         if (shot != null) {
             page.text(message("shot", Map.of("shot", shot, "millis", 0)));
         }

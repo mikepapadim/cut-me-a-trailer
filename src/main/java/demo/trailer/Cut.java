@@ -3,6 +3,7 @@ package demo.trailer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -33,7 +34,11 @@ final class Cut {
     static final double[] RHYTHM = {3.4, 2.4, 3.0, 2.0, 2.6, 1.6, 2.4, 1.1, 1.1, 3.6};
     static final int OTHERS = 6;
     private static final double SAME_SHOT = 0.80; // neighbours that are less alike have a cut between them
+    private static final double MOOD = 0.5; // how much the feeling of a still counts, next to what it shows
+    private static final java.util.Random CHANCE = new java.util.Random();
     private static final int APART = 6; // stills between two shots
+    private static final Pattern NAME = Pattern.compile("\"name\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern QUOTED = Pattern.compile("\"([^\"]+)\"");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private Cut() {
@@ -41,18 +46,20 @@ final class Cut {
 
     /** The first line of the model. @return null if it is something else */
     static Titles titles(String line) {
-        JsonNode json = json(line);
-        if (json == null || !json.has("name")) {
+        var name = NAME.matcher(line);
+        int from = line.indexOf("\"titles\"");
+        if (!name.find() || from < 0) {
             return null;
         }
-        var titles = new ArrayList<String>();
-        for (JsonNode title : json.path("titles")) {
-            String clean = clean(title.asText(""), 38).toUpperCase(Locale.ROOT);
-            if (!clean.isEmpty() && clean.length() == title.asText("").strip().length() && !titles.contains(clean) && titles.size() < 4) {
+        var titles = new ArrayList<String>(); // read by hand: the model sometimes forgets a bracket
+        var quoted = QUOTED.matcher(line.substring(from + 8));
+        while (quoted.find() && titles.size() < 4) {
+            String clean = clean(quoted.group(1), 38).toUpperCase(Locale.ROOT);
+            if (!clean.isEmpty() && clean.length() == quoted.group(1).strip().length() && !titles.contains(clean) && !clean.equals("NAME")) {
                 titles.add(clean);
             }
         }
-        return new Titles(clean(json.path("name").asText(""), 28).toUpperCase(Locale.ROOT), titles);
+        return new Titles(clean(name.group(1), 28).toUpperCase(Locale.ROOT), titles);
     }
 
     /** What a shot should show. @return empty if the line is something else */
@@ -85,12 +92,12 @@ final class Cut {
      * The still that fits the wish best, among those that can carry a shot: not black, not the credits, no cut in the middle, not
      * used, and not too much like what is used. The end of the film counts less: no spoilers.
      */
-    static Shot shot(int number, Wish wish, float[] fits, boolean[] usable, Galaxy film, List<Integer> used, double step) {
+    static Shot shot(int number, Wish wish, float[] shows, float[] feels, boolean[] usable, Galaxy film, List<Integer> used, double step) {
         double seconds = RHYTHM[Math.min(number, RHYTHM.length - 1)];
         int stills = Math.max(1, (int) Math.round(seconds / step));
-        int count = fits.length;
-        double mean = IntStream.range(0, count).filter(i -> usable[i]).mapToDouble(i -> fits[i]).average().orElse(0);
-        double spread = Math.sqrt(IntStream.range(0, count).filter(i -> usable[i]).mapToDouble(i -> (fits[i] - mean) * (fits[i] - mean)).average().orElse(1)) + 1e-9;
+        int count = shows.length;
+        double[] fits = standard(shows, usable);
+        double[] moods = standard(feels, usable);
         var points = new double[count];
         for (int i = 0; i < count; i++) {
             points[i] = Double.NEGATIVE_INFINITY;
@@ -102,7 +109,7 @@ final class Cut {
             int cuts = 0;
             for (int j = i; j < i + stills && good; j++) {
                 good = usable[j];
-                fit += (fits[j] - mean) / spread;
+                fit += fits[j] + MOOD * moods[j];
                 cuts += j > i && film.alike(j - 1, j) < SAME_SHOT ? 1 : 0;
             }
             if (!good) {
@@ -137,8 +144,22 @@ final class Cut {
         if (best.isEmpty()) {
             return null;
         }
-        int still = best.getFirst();
-        return new Shot(number, wish.see(), wish.say(), still, stills, seconds, (fits[still] - mean) / spread, List.copyOf(best.subList(1, best.size())));
+        // the best few are all good: chance decides, so that no two trailers are the same
+        int still = best.get(0);
+        for (int other : best) {
+            if (points[other] > points[best.get(0)] - 0.5 && CHANCE.nextInt(3) == 0) {
+                still = other;
+            }
+        }
+        int chosen = still;
+        return new Shot(number, wish.see(), wish.say(), still, stills, seconds, fits[still], best.stream().filter(i -> i != chosen).toList());
     }
     // end::cut[]
+
+    /** So that 0 is an ordinary still, and 1 is a good one. */
+    private static double[] standard(float[] values, boolean[] usable) {
+        double mean = IntStream.range(0, values.length).filter(i -> usable[i]).mapToDouble(i -> values[i]).average().orElse(0);
+        double spread = Math.sqrt(IntStream.range(0, values.length).filter(i -> usable[i]).mapToDouble(i -> (values[i] - mean) * (values[i] - mean)).average().orElse(1)) + 1e-9;
+        return IntStream.range(0, values.length).mapToDouble(i -> (values[i] - mean) / spread).toArray();
+    }
 }

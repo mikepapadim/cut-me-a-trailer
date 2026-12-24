@@ -18,6 +18,8 @@ for wish in WISHES:
     print(f"{'ok ' if good else 'BAD'} {wish}: {len(got)} shots, fit {fit:.1f}, first {first[-1]:.0f} ms, all {times[-1]:.0f} ms | {' / '.join(says)}")
     rows.append((wish, got))
 times.sort(); first.sort()
+used = [m['shot']['still'] // 10 for _, got in rows for m in got]
+print(f'{len(set(used))} different places in the film for {len(used)} shots')
 print(f'{len(set(lines))} different titles of {len(lines)}')
 print(f'{ok} of {len(WISHES)} complete, {repeated} repeated titles, median first shot {first[10]:.0f} ms, whole trailer {times[10]:.0f} ms')
 if len(sys.argv) > 1:
