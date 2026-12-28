@@ -27,7 +27,7 @@ language model to `~/.langchain4j`. TornadoVM comes from Maven Central; there is
 
 You need Linux x86-64, an NVIDIA GPU with 8 GB (the demo takes 4.2), its driver, and the CUDA toolkit 12.6 or newer. JBang fetches JDK 25 if you do not have it.
 
-**Mac:** the Metal driver and MLX for Apple silicon are included, but nobody has run this demo on a Mac yet.
+**Mac:** the Metal driver and MLX for Apple silicon are included. Tested on a Mac with an M4 Pro, with JBang.
 [MAC_TESTING.md](MAC_TESTING.md) lists what is left to test.
 
 `PORT` changes the port, and `GPU_MEMORY` (6GB) how much of the GPU Java may use. The server listens on localhost only.
